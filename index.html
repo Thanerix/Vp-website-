@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VORTEX PETS — Enter the Void</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#000;--blood:#8B0000;--crimson:#DC143C;--ember:#FF2244;
+  --silver:#C0C0C0;--silver-dim:#888;--white:#F5F5F5;
+  --panel:#0a0a0a;--panel2:#111;--panel3:#161616;
+  --border:#2a0808;--border2:#3d0a0a;
+  --glow:rgba(220,20,60,.6);--glow2:rgba(139,0,0,.4);
+  --sidebar-w:250px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;min-height:100vh;background:#000;color:var(--white);font-family:'Rajdhani',sans-serif;overflow-x:hidden;}
+canvas#pc{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;}
+#app{display:flex;min-height:100vh;position:relative;z-index:1;}
+
+/* ══ SIDEBAR ══ */
+#sidebar{
+  width:var(--sidebar-w);min-height:100vh;
+  background:linear-gradient(180deg,#0e0000 0%,#080000 50%,#040000 100%);
+  border-right:1px solid var(--border2);
+  position:fixed;left:0;top:0;z-index:200;
+  display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;
+  box-shadow:4px 0 30px rgba(139,0,0,.12);
+}
+#sidebar::-webkit-scrollbar{width:3px;}
+#sidebar::-webkit-scrollbar-thumb{background:var(--blood);}
+
+/* LOGO */
+.sb-logo{
+  padding:18px 14px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.sb-logo-icon{
+  width:44px;height:44px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,#3d0000,#1a0000);
+  border:2px solid var(--crimson);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;
+  box-shadow:0 0 14px var(--glow2),inset 0 0 10px rgba(220,20,60,.1);
+  position:relative;overflow:hidden;
+}
+.sb-logo-icon::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,34,68,.15),transparent);
+}
+.sb-logo-text{overflow:hidden;}
+.sb-logo-name{
+  font-family:'Cinzel Decorative',cursive;font-size:13px;font-weight:700;
+  background:linear-gradient(135deg,var(--ember),#ff8866,var(--silver));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:1px;white-space:nowrap;
+}
+.sb-logo-sub{font-size:8px;color:#444;letter-spacing:4px;font-family:'Share Tech Mono',monospace;margin-top:2px;}
+
+/* USER */
+.sb-user{
+  padding:12px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;cursor:pointer;transition:background .2s;
+}
+.sb-user:hover{background:rgba(139,0,0,.14);}
+.sb-avatar{
+  width:38px;height:38px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#8b0000,#1a0000);
+  border:2px solid var(--crimson);
+  display:flex;align-items:center;justify-content:center;font-size:17px;
+  box-shadow:0 0 10px var(--glow2);position:relative;
+}
+.online-pip{width:9px;height:9px;background:#22ff88;border-radius:50%;
+  position:absolute;bottom:1px;right:1px;border:2px solid #000;box-shadow:0 0 5px #22ff88;}
+.sb-uname{font-size:10px;font-weight:700;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-urank{font-size:9px;color:var(--crimson);font-family:'Share Tech Mono',monospace;letter-spacing:1px;margin-top:2px;}
+.sb-coins{font-size:9px;color:#ffd700;font-family:'Share Tech Mono',monospace;margin-top:1px;}
+
+/* NAV */
+.nav-sect{padding:6px 0;}
+.nav-lbl{padding:7px 14px 3px;font-size:8px;letter-spacing:3px;color:#2d0000;font-weight:700;font-family:'Share Tech Mono',monospace;}
+.ni{
+  display:flex;align-items:center;gap:9px;padding:8px 14px;
+  cursor:pointer;color:var(--silver-dim);font-size:13px;font-weight:500;
+  transition:all .18s;position:relative;letter-spacing:.3px;
+  border-left:3px solid transparent;
+}
+.ni:hover{color:var(--white);background:linear-gradient(90deg,rgba(139,0,0,.2),transparent);border-left-color:rgba(139,0,0,.4);}
+.ni.active{color:var(--ember);background:linear-gradient(90deg,rgba(139,0,0,.25),transparent);border-left-color:var(--ember);}
+.ni.active .ni-icon-wrap{background:rgba(220,20,60,.15);border-color:rgba(220,20,60,.3);}
+.ni-icon-wrap{
+  width:30px;height:30px;border-radius:7px;flex-shrink:0;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+  transition:all .18s;
+}
+.ni:hover .ni-icon-wrap{background:rgba(139,0,0,.2);border-color:rgba(139,0,0,.3);}
+.ni-label{flex:1;}
+.ni-badge{
+  background:var(--crimson);color:#fff;font-size:9px;font-weight:700;
+  padding:1px 6px;border-radius:8px;font-family:'Share Tech Mono',monospace;
+  flex-shrink:0;
+}
+.ni-badge.live{background:#ff4400;animation:badgePulse 1.5s infinite;}
+@keyframes badgePulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+.ni.admin-ni{color:#ff5555;}
+.ni.admin-ni .ni-icon-wrap{background:rgba(255,0,0,.08);border-color:rgba(255,0,0,.15);}
+.ni.admin-ni:hover{background:linear-gradient(90deg,rgba(255,0,0,.1),transparent);}
+.ni.admin-ni.active{color:#ff6666;border-left-color:#ff4444;}
+
+/* ══ MAIN ══ */
+#main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+
+/* TOPBAR */
+#topbar{
+  height:54px;background:rgba(8,0,0,.95);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 22px;gap:14px;
+  position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);
+}
+.tb-title{font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:var(--white);letter-spacing:2px;flex:1;}
+.tb-stats{display:flex;gap:18px;}
+.ts{display:flex;align-items:center;gap:5px;font-size:10px;font-family:'Share Tech Mono',monospace;}
+.ts-v{color:var(--ember);font-weight:700;}
+.ts-l{color:#555;}
+.tb-btns{display:flex;gap:7px;align-items:center;}
+.ib{width:32px;height:32px;border-radius:6px;background:rgba(139,0,0,.12);border:1px solid var(--border2);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;
+  transition:all .18s;color:var(--silver);}
+.ib:hover{background:rgba(139,0,0,.28);border-color:var(--crimson);color:var(--white);}
+.vc-pill{display:flex;align-items:center;gap:6px;background:rgba(255,215,0,.07);
+  border:1px solid rgba(255,215,0,.18);border-radius:6px;padding:5px 11px;
+  font-family:'Share Tech Mono',monospace;font-size:12px;color:#ffd700;cursor:default;}
+
+/* CONTENT */
+#content{flex:1;padding:22px;overflow-y:auto;min-height:0;}
+#content::-webkit-scrollbar{width:4px;}
+#content::-webkit-scrollbar-thumb{background:var(--blood);border-radius:2px;}
+
+/* PAGES */
+.page{display:none;animation:fadeIn .25s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* SECTION HEADER */
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+.sh-title{font-family:'Cinzel',serif;font-size:17px;font-weight:700;color:var(--white);letter-spacing:2px;}
+.sh-div{flex:1;height:1px;background:linear-gradient(90deg,var(--border2),transparent);}
+.sh-badge{font-size:9px;font-family:'Share Tech Mono',monospace;color:var(--crimson);
+  border:1px solid var(--border2);padding:2px 8px;border-radius:3px;letter-spacing:1px;}
+
+/* CARDS */
+.card{background:linear-gradient(135deg,#0e0000,#060000);border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:border-color .25s,box-shadow .25s;}
+.card:hover{border-color:var(--border2);box-shadow:0 0 22px rgba(139,0,0,.12);}
+.ch{padding:13px 17px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.ct{font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:2px;color:var(--silver);}
+.cb{padding:16px;}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin-bottom:22px;}
+.sc{background:linear-gradient(135deg,#0e0000,#050000);border:1px solid var(--border);border-radius:8px;
+  padding:15px;text-align:center;position:relative;overflow:hidden;transition:all .25s;cursor:default;}
+.sc:hover{border-color:var(--blood);transform:translateY(-2px);box-shadow:0 8px 22px rgba(139,0,0,.18);}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--crimson),transparent);}
+.sc-icon{font-size:20px;margin-bottom:7px;}
+.sc-val{font-family:'Share Tech Mono',monospace;font-size:17px;font-weight:700;color:var(--ember);text-shadow:0 0 10px var(--glow);}
+.sc-lbl{font-size:9px;color:var(--silver-dim);letter-spacing:2px;margin-top:3px;}
+
+/* BUTTONS */
+.btn{padding:8px 17px;border-radius:5px;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;
+  cursor:pointer;letter-spacing:.8px;transition:all .18s;border:none;display:inline-flex;align-items:center;gap:6px;}
+.btn-p{background:linear-gradient(135deg,var(--blood),#3d0000);color:var(--white);
+  border:1px solid var(--crimson);box-shadow:0 0 10px rgba(139,0,0,.25);}
+.btn-p:hover{background:linear-gradient(135deg,var(--crimson),var(--blood));box-shadow:0 0 18px rgba(220,20,60,.38);transform:translateY(-1px);}
+.btn-s{background:transparent;color:var(--silver);border:1px solid var(--border2);}
+.btn-s:hover{border-color:var(--silver-dim);color:var(--white);}
+.btn-g{background:linear-gradient(135deg,rgba(255,215,0,.12),rgba(255,140,0,.08));color:#ffd700;border:1px solid rgba(255,215,0,.28);}
+.btn-g:hover{background:linear-gradient(135deg,rgba(255,215,0,.2),rgba(255,140,0,.14));}
+.btn-danger{background:linear-gradient(135deg,#3d0000,#1a0000);color:#ff6666;border:1px solid rgba(255,0,0,.3);}
+.btn-danger:hover{background:linear-gradient(135deg,#5a0000,#2a0000);border-color:#ff4444;}
+.btn-sm{padding:5px 11px;font-size:11px;}
+.btn-xs{padding:3px 8px;font-size:10px;}
+
+/* TABS */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:15px;}
+.tab{padding:8px 15px;font-size:11px;font-weight:700;letter-spacing:1px;cursor:pointer;
+  color:var(--silver-dim);border-bottom:2px solid transparent;transition:all .18s;font-family:'Cinzel',serif;}
+.tab:hover{color:var(--white);}
+.tab.active{color:var(--ember);border-bottom-color:var(--ember);}
+
+/* PROGRESS */
+.prog-wrap{margin-bottom:7px;}
+.prog-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--silver-dim);margin-bottom:3px;}
+.prog-bar{height:6px;background:#0a0000;border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--blood),var(--ember));
+  box-shadow:0 0 7px var(--glow2);transition:width 1s ease;}
+
+/* PET CARDS */
+.pet-card{
+  background:linear-gradient(135deg,#100000,#060000);border:1px solid var(--border);
+  border-radius:10px;padding:13px;text-align:center;cursor:pointer;
+  transition:all .25s;position:relative;overflow:hidden;
+}
+.pet-card:hover{border-color:var(--crimson);transform:translateY(-4px);box-shadow:0 12px 28px rgba(139,0,0,.22);}
+.pet-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,34,68,.04),transparent);opacity:0;transition:opacity .25s;}
+.pet-card:hover::after{opacity:1;}
+.pe{font-size:38px;display:block;margin-bottom:7px;filter:drop-shadow(0 0 7px var(--glow2));}
+.pn{font-family:'Cinzel',serif;font-size:10px;font-weight:700;color:var(--white);letter-spacing:.4px;margin-bottom:3px;}
+.pr{font-size:8px;font-family:'Share Tech Mono',monospace;letter-spacing:1px;padding:2px 7px;border-radius:8px;display:inline-block;margin-bottom:4px;}
+.r-voidborn{background:rgba(139,0,139,.18);color:#da70d6;border:1px solid rgba(139,0,139,.38);}
+.r-divine{background:rgba(255,215,0,.13);color:#ffd700;border:1px solid rgba(255,215,0,.28);}
+.r-mythic{background:rgba(220,20,60,.13);color:var(--ember);border:1px solid rgba(220,20,60,.28);}
+.r-legendary{background:rgba(255,140,0,.1);color:#ff8c00;border:1px solid rgba(255,140,0,.28);}
+.r-epic{background:rgba(148,0,211,.14);color:#b060ff;border:1px solid rgba(148,0,211,.28);}
+.r-rare{background:rgba(0,112,255,.1);color:#66aaff;border:1px solid rgba(0,112,255,.28);}
+.r-uncommon{background:rgba(0,180,80,.08);color:#44cc77;border:1px solid rgba(0,180,80,.2);}
+.r-common{background:rgba(130,130,130,.1);color:#aaa;border:1px solid rgba(130,130,130,.2);}
+.r-ancient{background:rgba(180,120,0,.12);color:#d4a017;border:1px solid rgba(180,120,0,.3);}
+.r-limited{background:rgba(255,0,100,.12);color:#ff6699;border:1px solid rgba(255,0,100,.28);}
+.pelm{font-size:9px;color:var(--silver-dim);}
+
+/* FORM ELEMENTS */
+.finp{width:100%;background:#060000;border:1px solid var(--border2);border-radius:5px;
+  padding:9px 13px;color:var(--white);font-family:'Rajdhani',sans-serif;font-size:13px;
+  outline:none;transition:border-color .18s;}
+.finp:focus{border-color:var(--crimson);}
+.finp::placeholder{color:#2a2a2a;}
+.flbl{font-size:10px;font-family:'Share Tech Mono',monospace;color:var(--silver-dim);
+  letter-spacing:1px;margin-bottom:5px;display:block;}
+.frow{margin-bottom:13px;}
+select.finp option{background:#0a0000;color:var(--white);}
+
+/* ACTIVITY */
+.ai{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid #0a0000;}
+.ai:last-child{border-bottom:none;}
+.ai-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#250000,#080000);
+  border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.ai-t{font-size:12px;color:var(--silver-dim);line-height:1.5;}
+.ai-t strong{color:var(--white);font-weight:600;}
+.ai-t .hl{color:var(--ember);}
+.ai-tm{font-size:10px;color:#333;font-family:'Share Tech Mono',monospace;margin-top:2px;}
+
+/* LB ITEMS */
+.lbi{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #080000;cursor:pointer;transition:background .18s;}
+.lbi:hover{background:rgba(139,0,0,.07);}
+.lbi-r{width:26px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:11px;font-weight:700;flex-shrink:0;}
+.lbi-r.gold{color:#ffd700;text-shadow:0 0 8px rgba(255,215,0,.4);}
+.lbi-r.silver{color:#c0c0c0;}
+.lbi-r.bronze{color:#cd7f32;}
+.lbi-r.other{color:var(--silver-dim);}
+.lbi-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#1a0000,#050000);
+  border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:13px;}
+.lbi-n{flex:1;font-size:13px;font-weight:600;color:var(--white);}
+.lbi-v{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--ember);}
+
+/* ONLINE PLAYERS */
+.op-list{display:flex;flex-wrap:wrap;gap:7px;}
+.op{display:flex;align-items:center;gap:5px;background:rgba(139,0,0,.07);
+  border:1px solid #180000;border-radius:18px;padding:4px 10px;cursor:pointer;transition:all .18s;}
+.op:hover{background:rgba(139,0,0,.18);border-color:var(--border2);}
+.op-dot{width:6px;height:6px;background:#22ff88;border-radius:50%;box-shadow:0 0 4px #22ff88;}
+.op-n{font-size:11px;color:var(--silver);}
+
+/* TOGGLE */
+.tog{width:40px;height:20px;background:#150000;border-radius:10px;border:1px solid var(--border2);
+  cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;}
+.tog.on{background:var(--blood);}
+.tog::after{content:'';position:absolute;width:14px;height:14px;background:#555;border-radius:50%;
+  top:2px;left:2px;transition:all .2s;}
+.tog.on::after{background:var(--white);left:22px;}
+
+/* ECON CHART */
+.echart{height:110px;background:#040000;border:1px solid var(--border);border-radius:6px;
+  display:flex;align-items:flex-end;padding:8px;gap:3px;overflow:hidden;}
+.ebar{flex:1;background:linear-gradient(180deg,var(--ember),var(--blood));border-radius:3px 3px 0 0;
+  opacity:.75;transition:opacity .18s;min-height:3px;}
+.ebar:hover{opacity:1;}
+
+/* ANNOUNCEMENT */
+.ann{background:linear-gradient(90deg,#180000,#0b0000);border:1px solid var(--crimson);border-radius:8px;
+  padding:15px 18px;margin-bottom:22px;display:flex;align-items:center;gap:13px;position:relative;overflow:hidden;
+  box-shadow:0 0 28px rgba(220,20,60,.08),inset 0 0 28px rgba(139,0,0,.04);}
+.ann::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(220,20,60,.04),transparent 60%);}
+.ann-ico{font-size:22px;flex-shrink:0;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.7;transform:scale(1.08);}}
+.ann-c{flex:1;position:relative;z-index:1;}
+.ann-title{font-family:'Cinzel',serif;font-size:12px;font-weight:700;color:var(--ember);letter-spacing:2px;}
+.ann-text{font-size:12px;color:var(--silver-dim);margin-top:3px;line-height:1.5;}
+.ann-time{font-size:9px;color:#333;font-family:'Share Tech Mono',monospace;margin-top:3px;}
+.ann-x{background:none;border:none;color:var(--silver-dim);cursor:pointer;font-size:18px;transition:color .18s;flex-shrink:0;z-index:1;}
+.ann-x:hover{color:var(--ember);}
+
+/* BOSS */
+.boss-card{background:linear-gradient(135deg,#130000,#050000);border:1px solid var(--crimson);
+  border-radius:10px;padding:22px;text-align:center;box-shadow:0 0 38px rgba(139,0,0,.14);}
+.boss-ico{font-size:60px;margin-bottom:10px;filter:drop-shadow(0 0 14px rgba(220,20,60,.5));animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.boss-name{font-family:'Cinzel Decorative',cursive;font-size:18px;
+  background:linear-gradient(135deg,#ff2244,#8b0000);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:7px;}
+.boss-hp{height:12px;background:#080000;border-radius:6px;border:1px solid var(--border2);overflow:hidden;margin:11px 0;position:relative;}
+.boss-hp-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--blood),var(--ember));
+  box-shadow:0 0 10px var(--glow);width:63%;transition:width 1s;}
+.boss-hp-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:8px;font-family:'Share Tech Mono',monospace;color:rgba(255,255,255,.65);}
+
+/* CRATE CARDS */
+.crate-card{background:linear-gradient(135deg,#0d0000,#050000);border-radius:10px;
+  padding:18px 14px;text-align:center;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;}
+.crate-card:hover{transform:translateY(-4px);}
+.crate-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .25s;}
+.crate-card:hover::before{opacity:1;}
+.cc-void{border:1px solid rgba(139,0,139,.45);}
+.cc-void::before{background:radial-gradient(circle,rgba(139,0,139,.1),transparent);}
+.cc-mythic{border:1px solid rgba(220,20,60,.38);}
+.cc-mythic::before{background:radial-gradient(circle,rgba(220,20,60,.09),transparent);}
+.cc-legendary{border:1px solid rgba(255,140,0,.28);}
+.cc-legendary::before{background:radial-gradient(circle,rgba(255,140,0,.07),transparent);}
+.cc-epic{border:1px solid rgba(148,0,211,.28);}
+.cc-epic::before{background:radial-gradient(circle,rgba(148,0,211,.07),transparent);}
+.cc-rare{border:1px solid rgba(0,112,255,.18);}
+.cc-common{border:1px solid var(--border);}
+.ci{font-size:38px;margin-bottom:8px;display:block;}
+.cn{font-family:'Cinzel',serif;font-size:12px;font-weight:700;color:var(--white);margin-bottom:4px;}
+.cp{font-family:'Share Tech Mono',monospace;font-size:10px;color:#ffd700;margin-bottom:9px;}
+.cr{font-size:10px;color:var(--silver-dim);line-height:1.8;}
+
+/* WORLD REGIONS */
+.reg-card{background:linear-gradient(135deg,#0a0000,#050000);border:1px solid var(--border);
+  border-radius:10px;padding:17px;cursor:pointer;transition:all .28s;text-align:center;}
+.reg-card:hover{transform:translateY(-4px);box-shadow:0 10px 28px rgba(139,0,0,.18);}
+.reg-ico{font-size:34px;margin-bottom:9px;filter:drop-shadow(0 0 7px rgba(255,0,0,.25));}
+.reg-name{font-family:'Cinzel',serif;font-size:12px;font-weight:700;color:var(--white);margin-bottom:5px;}
+.reg-desc{font-size:11px;color:var(--silver-dim);line-height:1.4;}
+.reg-status{display:inline-block;margin-top:7px;font-size:9px;font-family:'Share Tech Mono',monospace;letter-spacing:1px;padding:2px 8px;border-radius:8px;}
+.rs-active{background:rgba(34,255,136,.08);color:#22ff88;border:1px solid rgba(34,255,136,.18);}
+.rs-event{background:rgba(220,20,60,.09);color:var(--ember);border:1px solid var(--border2);}
+.rs-locked{background:rgba(60,60,60,.08);color:#555;border:1px solid #1a1a1a;}
+.rs-void{background:rgba(139,0,139,.14);color:#da70d6;border:1px solid rgba(139,0,139,.28);}
+
+/* CLAN CARDS */
+.clan-card{background:linear-gradient(135deg,#0d0000,#050000);border:1px solid var(--border);border-radius:10px;padding:17px;cursor:pointer;transition:all .28s;}
+.clan-card:hover{border-color:var(--blood);box-shadow:0 8px 22px rgba(139,0,0,.18);}
+.clan-banner{height:72px;border-radius:6px;background:linear-gradient(135deg,#1a0000,#080000);
+  margin-bottom:11px;display:flex;align-items:center;justify-content:center;font-size:30px;border:1px solid var(--border);}
+.clan-name{font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:var(--white);margin-bottom:3px;}
+.clan-type{font-size:9px;font-family:'Share Tech Mono',monospace;letter-spacing:2px;color:var(--crimson);}
+.clan-stats-row{display:flex;gap:11px;margin-top:9px;}
+.cstat{font-size:11px;color:var(--silver-dim);}
+.cstat span{color:var(--white);font-weight:600;}
+
+/* PVP MODES */
+.pvp-mode{background:linear-gradient(135deg,#0d0000,#050000);border:1px solid var(--border);
+  border-radius:10px;padding:18px 14px;cursor:pointer;transition:all .28s;text-align:center;}
+.pvp-mode:hover{border-color:var(--crimson);box-shadow:0 8px 28px rgba(139,0,0,.22);transform:translateY(-3px);}
+.pvp-ico{font-size:38px;margin-bottom:9px;}
+.pvp-name{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--white);margin-bottom:5px;}
+.pvp-desc{font-size:11px;color:var(--silver-dim);}
+.pvp-badge{display:inline-block;margin-top:7px;background:rgba(139,0,0,.18);border:1px solid var(--border2);
+  padding:2px 10px;border-radius:8px;font-size:9px;font-family:'Share Tech Mono',monospace;color:var(--ember);}
+
+/* MARKET TABLE */
+.mtable{width:100%;border-collapse:collapse;}
+.mtable th{text-align:left;padding:9px 13px;font-family:'Cinzel',serif;font-size:9px;
+  letter-spacing:2px;color:var(--silver-dim);border-bottom:1px solid var(--border);font-weight:600;}
+.mtable td{padding:9px 13px;font-size:12px;border-bottom:1px solid #080000;color:var(--silver);}
+.mtable tr:hover td{background:rgba(139,0,0,.04);}
+
+/* MAIL */
+.mail-item{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid #080000;cursor:pointer;transition:background .18s;}
+.mail-item:hover{background:rgba(139,0,0,.05);}
+.mail-ico{font-size:20px;flex-shrink:0;}
+.mail-c{flex:1;}
+.mail-title{font-size:12px;font-weight:600;color:var(--white);}
+.mail-prev{font-size:11px;color:var(--silver-dim);margin-top:2px;}
+.mail-tm{font-size:9px;color:#333;font-family:'Share Tech Mono',monospace;margin-top:3px;}
+.mail-item.unread .mail-title{color:var(--ember);}
+.mail-dot{width:8px;height:8px;background:var(--ember);border-radius:50%;box-shadow:0 0 5px var(--glow);margin-top:3px;flex-shrink:0;}
+
+/* VK CHAT */
+.vk-chat{height:300px;background:#040000;border:1px solid var(--border);border-radius:8px 8px 0 0;
+  overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:11px;}
+.vk-chat::-webkit-scrollbar{width:3px;}
+.vk-chat::-webkit-scrollbar-thumb{background:var(--blood);}
+.vkm{display:flex;align-items:flex-start;gap:9px;}
+.vkm.user{flex-direction:row-reverse;}
+.vkm-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;border:1px solid var(--border2);}
+.vkm-av.ai{background:linear-gradient(135deg,#1a0028,#040000);border-color:rgba(139,0,139,.38);}
+.vkm-av.usr{background:linear-gradient(135deg,#200000,#040000);}
+.vkm-b{max-width:78%;padding:9px 13px;border-radius:8px;font-size:12px;line-height:1.6;}
+.vkm-b.ai{background:#0a0018;border:1px solid rgba(139,0,139,.18);color:var(--silver);}
+.vkm-b.usr{background:#180000;border:1px solid var(--border2);color:var(--white);}
+.vk-inp-wrap{display:flex;border:1px solid var(--border2);border-top:none;border-radius:0 0 8px 8px;overflow:hidden;}
+.vk-inp{flex:1;background:#070000;border:none;outline:none;padding:11px 15px;color:var(--white);font-family:'Rajdhani',sans-serif;font-size:13px;}
+.vk-send{background:linear-gradient(135deg,var(--blood),#3d0000);border:none;color:var(--white);padding:0 18px;cursor:pointer;font-size:16px;transition:background .18s;}
+.vk-send:hover{background:var(--crimson);}
+.typing{display:flex;gap:4px;padding:6px;}
+.typing span{width:6px;height:6px;background:rgba(139,0,139,.55);border-radius:50%;animation:typanim .8s ease-in-out infinite;}
+.typing span:nth-child(2){animation-delay:.15s;}
+.typing span:nth-child(3){animation-delay:.3s;}
+@keyframes typanim{0%,60%,100%{transform:translateY(0);opacity:.5;}30%{transform:translateY(-6px);opacity:1;}}
+
+/* SETTINGS ROWS */
+.set-grp{margin-bottom:22px;}
+.set-title{font-family:'Cinzel',serif;font-size:12px;font-weight:700;color:var(--silver);letter-spacing:2px;margin-bottom:13px;padding-bottom:7px;border-bottom:1px solid var(--border);}
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #080000;}
+.set-lbl{font-size:13px;color:var(--white);font-weight:500;}
+.set-desc{font-size:11px;color:var(--silver-dim);margin-top:2px;}
+
+/* MODALS */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:999;
+  display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.overlay.open{display:flex;}
+.modal{background:linear-gradient(135deg,#0e0000,#050000);border:1px solid var(--crimson);
+  border-radius:12px;width:480px;max-width:92vw;max-height:88vh;overflow-y:auto;
+  box-shadow:0 0 60px rgba(139,0,0,.28);animation:mIn .28s ease;}
+.modal::-webkit-scrollbar{width:3px;}
+.modal::-webkit-scrollbar-thumb{background:var(--blood);}
+@keyframes mIn{from{opacity:0;transform:scale(.9) translateY(18px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.mh{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.mt{font-family:'Cinzel',serif;font-size:15px;font-weight:700;color:var(--white);letter-spacing:1px;}
+.mx{background:none;border:none;color:var(--silver-dim);cursor:pointer;font-size:19px;transition:color .18s;}
+.mx:hover{color:var(--ember);}
+.mb{padding:20px;}
+.mattr{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0;}
+.ma{background:#080000;border:1px solid var(--border);border-radius:6px;padding:9px 11px;}
+.ma-l{font-size:9px;color:var(--silver-dim);letter-spacing:1px;font-family:'Share Tech Mono',monospace;}
+.ma-v{font-size:13px;font-weight:600;color:var(--white);margin-top:2px;}
+
+/* ADMIN LOCK SCREEN */
+#admin-lock{
+  position:fixed;inset:0;z-index:998;background:linear-gradient(135deg,#070000,#000);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;
+}
+.lock-box{
+  background:linear-gradient(135deg,#0e0000,#060000);
+  border:1px solid var(--crimson);border-radius:14px;padding:36px 38px;
+  width:380px;max-width:92vw;text-align:center;
+  box-shadow:0 0 60px rgba(139,0,0,.25);
+  animation:mIn .4s ease;
+}
+.lock-ico{font-size:48px;margin-bottom:12px;filter:drop-shadow(0 0 12px var(--glow));}
+.lock-title{font-family:'Cinzel Decorative',cursive;font-size:16px;
+  background:linear-gradient(135deg,var(--ember),var(--silver));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:6px;}
+.lock-sub{font-size:12px;color:var(--silver-dim);margin-bottom:22px;line-height:1.5;}
+.lock-input{width:100%;background:#060000;border:1px solid var(--border2);border-radius:6px;
+  padding:11px 14px;color:var(--white);font-family:'Share Tech Mono',monospace;font-size:14px;
+  letter-spacing:3px;outline:none;text-align:center;transition:border-color .18s;margin-bottom:14px;}
+.lock-input:focus{border-color:var(--crimson);}
+.lock-err{font-size:11px;color:var(--ember);font-family:'Share Tech Mono',monospace;margin-top:-8px;margin-bottom:10px;min-height:16px;}
+
+/* ADMIN TOOLS */
+.atool{background:#090000;border:1px solid var(--border);border-radius:8px;padding:15px;cursor:pointer;transition:all .18s;}
+.atool:hover{border-color:var(--crimson);background:#100000;}
+.at-ico{font-size:22px;margin-bottom:7px;}
+.at-name{font-family:'Cinzel',serif;font-size:11px;font-weight:700;color:var(--white);letter-spacing:1px;}
+.at-desc{font-size:10px;color:var(--silver-dim);margin-top:3px;}
+
+/* PET EDITOR */
+.pet-editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.pet-list-admin{max-height:340px;overflow-y:auto;}
+.pet-list-admin::-webkit-scrollbar{width:3px;}
+.pet-list-admin::-webkit-scrollbar-thumb{background:var(--blood);}
+.pla-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:6px;
+  cursor:pointer;transition:background .18s;border-bottom:1px solid #0a0000;}
+.pla-item:hover{background:rgba(139,0,0,.1);}
+.pla-item.selected{background:rgba(139,0,0,.18);border-color:var(--border2);}
+
+/* TOAST */
+#toast-container{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:7px;}
+.toast{background:linear-gradient(135deg,#180000,#090000);border:1px solid var(--crimson);border-radius:8px;
+  padding:11px 15px;min-width:270px;display:flex;align-items:center;gap:9px;
+  animation:tIn .28s ease,tOut .28s ease 3.7s forwards;box-shadow:0 4px 18px rgba(139,0,0,.28);}
+@keyframes tIn{from{transform:translateX(100px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+@keyframes tOut{to{opacity:0;transform:translateX(100px);}}
+.t-ico{font-size:17px;flex-shrink:0;}
+.t-txt{font-size:12px;color:var(--white);}
+
+/* BG GLOW */
+.bgl{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0;animation:glmv 9s ease-in-out infinite alternate;}
+.bgl1{width:380px;height:380px;background:rgba(139,0,0,.05);top:-80px;left:22%;}
+.bgl2{width:280px;height:280px;background:rgba(70,0,0,.04);bottom:-40px;right:28%;animation-delay:-4.5s;}
+@keyframes glmv{0%{transform:translate(0,0);}100%{transform:translate(28px,18px);}}
+
+/* SEP */
+.sep{height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent);margin:14px 0;}
+
+/* GRID HELPERS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;}
+.pets-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:13px;}
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px;}
+.inv-slot{aspect-ratio:1;background:#080000;border:1px solid var(--border);border-radius:6px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;
+  transition:all .18s;font-size:21px;gap:3px;position:relative;}
+.inv-slot:hover{border-color:var(--blood);background:#0e0000;}
+.inv-slot-lbl{font-size:8px;color:var(--silver-dim);}
+.inv-qty{position:absolute;bottom:3px;right:5px;font-size:8px;font-family:'Share Tech Mono',monospace;color:var(--ember);}
+.inv-slot.empty{opacity:.22;cursor:default;}
+.inv-slot.empty:hover{border-color:var(--border);background:#080000;}
+
+/* BADGE */
+.badge{background:rgba(139,0,0,.18);border:1px solid var(--border2);padding:3px 10px;border-radius:9px;font-size:9px;font-family:'Share Tech Mono',monospace;color:var(--ember);}
+.badge.gold{background:rgba(255,215,0,.09);border-color:rgba(255,215,0,.28);color:#ffd700;}
+.badge.blue{background:rgba(0,112,255,.09);border-color:rgba(0,112,255,.28);color:#66aaff;}
+.badge.green{background:rgba(0,180,80,.09);border-color:rgba(0,180,80,.2);color:#44cc77;}
+
+/* PROFILE BANNER */
+.prof-banner{height:150px;background:linear-gradient(135deg,#1a0000,#080000,#000);
+  border-radius:10px 10px 0 0;border:1px solid var(--border);position:relative;overflow:hidden;
+  display:flex;align-items:flex-end;padding:15px 18px;}
+.prof-banner::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(139,0,0,.28),transparent 60%);}
+.prof-big-av{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#3d0000,#0a0000);
+  border:3px solid var(--crimson);display:flex;align-items:center;justify-content:center;
+  font-size:34px;box-shadow:0 0 18px var(--glow);position:relative;z-index:1;}
+
+/* RESPONSIVE */
+@media(max-width:800px){
+  :root{--sidebar-w:58px;}
+  .ni-label,.nav-lbl,.sb-logo-text,.sb-logo-sub,.sb-uname,.sb-urank,.sb-coins{display:none;}
+  .tb-stats{display:none;}
+  .stats-grid,.g5{grid-template-columns:repeat(2,1fr);}
+  .g2,.pet-editor-grid{grid-template-columns:1fr;}
+  .g4{grid-template-columns:repeat(2,1fr);}
+  .g3{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+<canvas id="pc"></canvas>
+<div class="bgl bgl1"></div>
+<div class="bgl bgl2"></div>
+
+<!-- ══ ADMIN LOCK SCREEN ══ -->
+<div id="admin-lock">
+  <div class="lock-box">
+    <div class="lock-ico">🔒</div>
+    <div class="lock-title">ADMIN PANEL</div>
+    <div class="lock-sub">This area is restricted to authorized personnel only.<br>Enter the admin passphrase to continue.</div>
+    <input type="password" class="lock-input" id="lock-inp" placeholder="••••••••••" onkeypress="if(event.key==='Enter')checkLock()">
+    <div class="lock-err" id="lock-err"></div>
+    <button class="btn btn-p" style="width:100%;justify-content:center" onclick="checkLock()">⚡ AUTHENTICATE</button>
+    <div style="margin-top:14px">
+      <button class="btn btn-s btn-sm" onclick="document.getElementById('admin-lock').style.display='none';navigateTo('home')" style="width:100%;justify-content:center">← RETURN TO PLATFORM</button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <nav id="sidebar">
+    <!-- LOGO -->
+    <div class="sb-logo">
+      <div class="sb-logo-icon">
+        <!-- SVG VP Logo -->
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="13,2 24,8 24,18 13,24 2,18 2,8" fill="none" stroke="#DC143C" stroke-width="1.5" opacity="0.6"/>
+          <text x="13" y="17" text-anchor="middle" font-family="serif" font-weight="900" font-size="11" fill="url(#lg)">VP</text>
+          <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF2244"/><stop offset="100%" stop-color="#8B0000"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div class="sb-logo-text">
+        <div class="sb-logo-name">VORTEX PETS</div>
+        <div class="sb-logo-sub">ENTER THE VOID</div>
+      </div>
+    </div>
+
+    <!-- USER -->
+    <div class="sb-user" onclick="navigateTo('profile')">
+      <div class="sb-avatar">
+        👑<div class="online-pip"></div>
+      </div>
+      <div style="overflow:hidden">
+        <div class="sb-uname">✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞『VII』</div>
+        <div class="sb-urank">⚡ VOID SOVEREIGN</div>
+        <div class="sb-coins">🪙 4,827,300 VC</div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="nav-sect">
+      <div class="nav-lbl">MAIN</div>
+      <div class="ni active" onclick="navigateTo('home')">
+        <div class="ni-icon-wrap">🏠</div><span class="ni-label">Home</span>
+      </div>
+      <div class="ni" onclick="navigateTo('profile')">
+        <div class="ni-icon-wrap">👤</div><span class="ni-label">Profile</span>
+      </div>
+      <div class="ni" onclick="navigateTo('pets')">
+        <div class="ni-icon-wrap">🐾</div><span class="ni-label">Pets</span>
+      </div>
+      <div class="ni" onclick="navigateTo('evolution')">
+        <div class="ni-icon-wrap">🧬</div><span class="ni-label">Evolution</span>
+      </div>
+      <div class="ni" onclick="navigateTo('summons')">
+        <div class="ni-icon-wrap">🎲</div><span class="ni-label">Summons</span>
+        <span class="ni-badge">NEW</span>
+      </div>
+      <div class="ni" onclick="navigateTo('inventory')">
+        <div class="ni-icon-wrap">🎒</div><span class="ni-label">Inventory</span>
+      </div>
+    </div>
+
+    <!-- BATTLE -->
+    <div class="nav-sect">
+      <div class="nav-lbl">BATTLE</div>
+      <div class="ni" onclick="navigateTo('pvp')">
+        <div class="ni-icon-wrap">⚔️</div><span class="ni-label">PvP Arena</span>
+      </div>
+      <div class="ni" onclick="navigateTo('raids')">
+        <div class="ni-icon-wrap">🐉</div><span class="ni-label">Raids</span>
+        <span class="ni-badge live">LIVE</span>
+      </div>
+      <div class="ni" onclick="navigateTo('world')">
+        <div class="ni-icon-wrap">🌍</div><span class="ni-label">World Map</span>
+      </div>
+    </div>
+
+    <!-- SOCIAL -->
+    <div class="nav-sect">
+      <div class="nav-lbl">SOCIAL</div>
+      <div class="ni" onclick="navigateTo('clans')">
+        <div class="ni-icon-wrap">🏰</div><span class="ni-label">Clans</span>
+      </div>
+      <div class="ni" onclick="navigateTo('friends')">
+        <div class="ni-icon-wrap">🤝</div><span class="ni-label">Friends</span>
+        <span class="ni-badge">3</span>
+      </div>
+      <div class="ni" onclick="navigateTo('messages')">
+        <div class="ni-icon-wrap">💬</div><span class="ni-label">Messages</span>
+        <span class="ni-badge">7</span>
+      </div>
+    </div>
+
+    <!-- ECONOMY -->
+    <div class="nav-sect">
+      <div class="nav-lbl">ECONOMY</div>
+      <div class="ni" onclick="navigateTo('marketplace')">
+        <div class="ni-icon-wrap">🛒</div><span class="ni-label">Marketplace</span>
+      </div>
+      <div class="ni" onclick="navigateTo('economy')">
+        <div class="ni-icon-wrap">💰</div><span class="ni-label">Economy</span>
+      </div>
+      <div class="ni" onclick="navigateTo('leaderboards')">
+        <div class="ni-icon-wrap">🏆</div><span class="ni-label">Leaderboards</span>
+      </div>
+    </div>
+
+    <!-- SYSTEM -->
+    <div class="nav-sect">
+      <div class="nav-lbl">SYSTEM</div>
+      <div class="ni" onclick="navigateTo('voidmail')">
+        <div class="ni-icon-wrap">📧</div><span class="ni-label">Void Mail</span>
+        <span class="ni-badge">12</span>
+      </div>
+      <div class="ni" onclick="navigateTo('analytics')">
+        <div class="ni-icon-wrap">📊</div><span class="ni-label">Analytics</span>
+      </div>
+      <div class="ni" onclick="navigateTo('voidknight')">
+        <div class="ni-icon-wrap">🤖</div><span class="ni-label">Void Knight AI</span>
+      </div>
+      <div class="ni" onclick="navigateTo('settings')">
+        <div class="ni-icon-wrap">⚙️</div><span class="ni-label">Settings</span>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="nav-sect">
+      <div class="nav-lbl" style="color:#3a0000">🔒 RESTRICTED</div>
+      <div class="ni admin-ni" onclick="showAdminLock()">
+        <div class="ni-icon-wrap" style="background:rgba(255,0,0,.1);border-color:rgba(255,0,0,.2)">🛡️</div>
+        <span class="ni-label">Admin Panel</span>
+        <span style="font-size:9px;color:#ff3333;font-family:'Share Tech Mono',monospace">🔒</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <div id="main">
+    <!-- TOPBAR -->
+    <div id="topbar">
+      <div class="tb-title" id="page-title">COMMAND CENTER</div>
+      <div class="tb-stats">
+        <div class="ts"><span class="ts-v" id="online-count">24,817</span><span class="ts-l">ONLINE</span></div>
+        <div class="ts"><span class="ts-v">2,341,990</span><span class="ts-l">USERS</span></div>
+        <div class="ts"><span class="ts-v">18,234,771</span><span class="ts-l">PETS</span></div>
+      </div>
+      <div class="tb-btns">
+        <div class="vc-pill">🪙 <span id="user-coins">4,827,300</span></div>
+        <div class="ib" onclick="toast('🔔','No new notifications')">🔔</div>
+        <div class="ib" onclick="navigateTo('voidmail')">📧</div>
+        <div class="ib" onclick="navigateTo('settings')">⚙️</div>
+      </div>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div id="content">
+
+      <!-- ══ HOME ══ -->
+      <div class="page active" id="page-home">
+        <div class="ann" id="ann1">
+          <span class="ann-ico">⚡</span>
+          <div class="ann-c">
+            <div class="ann-title">VOID CONVERGENCE — NOW LIVE</div>
+            <div class="ann-text">Hunt Void Leviathans, earn exclusive Voidborn pets, claim the <strong style="color:var(--ember)">Eternal Crown</strong> title. Event ends in <strong style="color:var(--ember)">6d 14h 22m</strong>.</div>
+            <div class="ann-tm">Posted by ✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞ • 2 hours ago</div>
+          </div>
+          <button class="ann-x" onclick="this.closest('.ann').remove()">✕</button>
+        </div>
+
+        <div class="stats-grid g5">
+          <div class="sc"><div class="sc-icon">👥</div><div class="sc-val" id="stat-u">2,341,990</div><div class="sc-lbl">TOTAL USERS</div></div>
+          <div class="sc"><div class="sc-icon">🐾</div><div class="sc-val">18,234,771</div><div class="sc-lbl">TOTAL PETS</div></div>
+          <div class="sc"><div class="sc-icon">🏰</div><div class="sc-val">84,221</div><div class="sc-lbl">TOTAL CLANS</div></div>
+          <div class="sc"><div class="sc-icon">⚔️</div><div class="sc-val">493,821,004</div><div class="sc-lbl">BATTLES</div></div>
+          <div class="sc"><div class="sc-icon">🪙</div><div class="sc-val">8.2T</div><div class="sc-lbl">VOID COINS</div></div>
+        </div>
+
+        <div class="g2">
+          <div>
+            <div class="sh"><div class="sh-title">FEATURED PETS</div><div class="sh-div"></div><div class="sh-badge">700+ PETS</div></div>
+            <div id="featured-pets" style="display:flex;gap:11px;overflow-x:auto;padding-bottom:8px;margin-bottom:22px;scrollbar-width:thin;scrollbar-color:var(--blood) #050000;"></div>
+            <div class="card">
+              <div class="ch"><div class="ct">WORLD ACTIVITY</div><span style="font-size:9px;color:#22ff88;font-family:'Share Tech Mono',monospace">● LIVE</span></div>
+              <div class="cb" id="activity-feed"></div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:15px">
+            <div class="card">
+              <div class="ch"><div class="ct">ONLINE NOW</div><span style="font-size:9px;color:#22ff88;font-family:'Share Tech Mono',monospace">⬤ 24,817</span></div>
+              <div class="cb"><div class="op-list" id="online-list"></div></div>
+            </div>
+            <div class="card">
+              <div class="ch"><div class="ct">TOP PLAYERS</div><button class="btn btn-s btn-xs" onclick="navigateTo('leaderboards')">VIEW ALL</button></div>
+              <div class="cb" id="home-lb"></div>
+            </div>
+            <div class="card" style="border-color:rgba(255,215,0,.18)">
+              <div class="ch"><div class="ct">DAILY REWARD</div><span style="font-size:9px;color:#ffd700;font-family:'Share Tech Mono',monospace">DAY 47 🔥</span></div>
+              <div class="cb" style="text-align:center">
+                <div style="font-size:44px;margin-bottom:9px">🎁</div>
+                <div style="color:#ffd700;font-family:'Cinzel',serif;font-size:13px;margin-bottom:5px">VOID CHEST + 50,000 VC</div>
+                <div style="font-size:11px;color:var(--silver-dim);margin-bottom:13px">Claim your Day 47 streak bonus!</div>
+                <button class="btn btn-g" id="daily-btn" onclick="claimDaily()" style="width:100%;justify-content:center">⚡ CLAIM REWARD</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PROFILE ══ -->
+      <div class="page" id="page-profile">
+        <div class="prof-banner">
+          <div style="display:flex;align-items:flex-end;gap:16px;position:relative;z-index:1">
+            <div class="prof-big-av">👑</div>
+            <div>
+              <div style="font-family:'Cinzel Decorative',cursive;font-size:12px;color:var(--white)">✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞『VII』</div>
+              <div style="font-size:10px;color:var(--crimson);font-family:'Share Tech Mono',monospace;margin-top:4px;letter-spacing:2px">VOID SOVEREIGN · OWNER</div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">
+                <span class="badge gold">👑 OWNER</span>
+                <span class="badge">⚔️ WARLORD</span>
+                <span class="badge blue">🛡️ ADMIN</span>
+                <span class="badge">🐉 RAID LORD</span>
+                <span class="badge gold">💫 VOID HERALD</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="background:var(--panel2);border:1px solid var(--border);border-top:none;border-radius:0 0 10px 10px;padding:18px;margin-bottom:18px">
+          <div style="display:flex;gap:28px;flex-wrap:wrap">
+            <div><div style="font-size:10px;color:var(--silver-dim);font-family:'Share Tech Mono',monospace;letter-spacing:1px">LEVEL</div><div style="font-size:26px;font-weight:700;color:var(--ember);font-family:'Cinzel',serif">9,847</div></div>
+            <div><div style="font-size:10px;color:var(--silver-dim);font-family:'Share Tech Mono',monospace;letter-spacing:1px">VOID COINS</div><div style="font-size:26px;font-weight:700;color:#ffd700;font-family:'Cinzel',serif">4,827,300</div></div>
+            <div><div style="font-size:10px;color:var(--silver-dim);font-family:'Share Tech Mono',monospace;letter-spacing:1px">PETS OWNED</div><div style="font-size:26px;font-weight:700;color:var(--white);font-family:'Cinzel',serif">2,441</div></div>
+            <div><div style="font-size:10px;color:var(--silver-dim);font-family:'Share Tech Mono',monospace;letter-spacing:1px">PVP RANK</div><div style="font-size:26px;font-weight:700;color:var(--crimson);font-family:'Cinzel',serif">#1</div></div>
+          </div>
+          <div style="margin-top:14px">
+            <div class="prog-wrap">
+              <div class="prog-lbl"><span>EXP Progress</span><span style="color:var(--ember)">847,234,120,441 / 1,000,000,000,000</span></div>
+              <div class="prog-bar"><div class="prog-fill" style="width:84.7%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="tabs">
+          <div class="tab active" onclick="switchTab(this,'prof')">OVERVIEW</div>
+          <div class="tab" onclick="switchTab(this,'prof')">PETS</div>
+          <div class="tab" onclick="switchTab(this,'prof')">ACHIEVEMENTS</div>
+          <div class="tab" onclick="switchTab(this,'prof')">HISTORY</div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="ch"><div class="ct">RECENT ACHIEVEMENTS</div></div>
+            <div class="cb" id="prof-achievements"></div>
+          </div>
+          <div class="card">
+            <div class="ch"><div class="ct">TOP PETS</div></div>
+            <div class="cb" id="prof-top-pets"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PETS PAGE ══ -->
+      <div class="page" id="page-pets">
+        <div class="sh"><div class="sh-title">PET COLLECTION</div><div class="sh-div"></div><div class="sh-badge">2,441 / 700+</div></div>
+        <div style="display:flex;gap:9px;margin-bottom:15px;flex-wrap:wrap">
+          <input class="finp" style="max-width:210px" placeholder="🔍 Search pets..." id="pet-search" oninput="filterPets()">
+          <select class="finp" style="max-width:150px" id="pet-rarity-filter" onchange="filterPets()">
+            <option value="">All Rarities</option>
+            <option>voidborn</option><option>divine</option><option>mythic</option>
+            <option>legendary</option><option>epic</option><option>rare</option><option>uncommon</option><option>common</option>
+          </select>
+          <select class="finp" style="max-width:150px" id="pet-elem-filter" onchange="filterPets()">
+            <option value="">All Elements</option>
+            <option>Void</option><option>Fire</option><option>Water</option><option>Ice</option>
+            <option>Lightning</option><option>Darkness</option><option>Light</option><option>Cosmic</option><option>Earth</option>
+          </select>
+        </div>
+        <div class="pets-grid" id="pets-grid"></div>
+      </div>
+
+      <!-- ══ EVOLUTION ══ -->
+      <div class="page" id="page-evolution">
+        <div class="sh"><div class="sh-title">EVOLUTION LAB</div><div class="sh-div"></div></div>
+        <div class="g2">
+          <div class="card">
+            <div class="ch"><div class="ct">SELECT PET</div></div>
+            <div class="cb" style="max-height:400px;overflow-y:auto;" id="evo-list"></div>
+          </div>
+          <div class="card">
+            <div class="ch"><div class="ct">EVOLUTION PATH</div></div>
+            <div class="cb">
+              <div style="display:flex;align-items:center;justify-content:center;gap:16px;padding:24px 0;flex-wrap:wrap">
+                <div style="text-align:center"><div style="font-size:48px">🐣</div><div style="font-size:10px;color:var(--silver-dim);font-family:'Cinzel',serif;margin-top:5px">HATCHLING</div><div style="font-size:9px;color:#333;margin-top:2px">LV 1</div></div>
+                <div style="color:var(--ember);font-size:20px">→</div>
+                <div style="text-align:center"><div style="font-size:48px">🦎</div><div style="font-size:10px;color:var(--silver-dim);font-family:'Cinzel',serif;margin-top:5px">YOUNG DRAGON</div><div style="font-size:9px;color:var(--silver-dim);margin-top:2px">LV 25</div></div>
+                <div style="color:var(--ember);font-size:20px">→</div>
+                <div style="text-align:center"><div style="font-size:48px">🐲</div><div style="font-size:10px;color:var(--ember);font-family:'Cinzel',serif;margin-top:5px">VOID DRAGON</div><div style="font-size:9px;color:var(--crimson);margin-top:2px">LV 50</div></div>
+                <div style="color:var(--ember);font-size:20px">→</div>
+                <div style="text-align:center;opacity:.5"><div style="font-size:48px">🌌</div><div style="font-size:10px;color:#ffd700;font-family:'Cinzel',serif;margin-top:5px">CELESTIAL WYRM</div><div style="font-size:9px;color:#ffd700;margin-top:2px">LV 100 ✧</div></div>
+              </div>
+              <div class="sep"></div>
+              <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
+                <button class="btn btn-p" onclick="toast('🧬','Evolution complete! Void Dragon → Celestial Wyrm!')">EVOLVE</button>
+                <button class="btn btn-s" onclick="toast('⭐','Awakening initiated...')">AWAKEN</button>
+                <button class="btn btn-s" onclick="toast('🔀','Fusion chamber opened...')">FUSE</button>
+                <button class="btn btn-s" style="color:var(--crimson)" onclick="toast('💀','Corruption applied! +15% damage, -20% control')">CORRUPT</button>
+                <button class="btn btn-s" onclick="toast('🌟','Ascension path unlocked!')">ASCEND</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SUMMONS ══ -->
+      <div class="page" id="page-summons">
+        <div class="sh"><div class="sh-title">SUMMON CHAMBERS</div><div class="sh-div"></div><div class="sh-badge">PITY: 62/100</div></div>
+        <div class="g3" style="margin-bottom:18px">
+          <div class="crate-card cc-void" onclick="doSummon('Void Crate','void')">
+            <span class="ci">🌀</span><div class="cn">VOID CRATE</div><div class="cp">🪙 50,000 VC</div>
+            <div class="cr">Voidborn: 0.5%<br>Divine: 1%<br>Mythic: 5%<br>Legendary: 15%</div>
+            <button class="btn btn-p btn-sm" style="margin-top:11px;width:100%;justify-content:center">SUMMON ×1</button>
+          </div>
+          <div class="crate-card cc-mythic" onclick="doSummon('Mythic Crate','mythic')">
+            <span class="ci">🔮</span><div class="cn">MYTHIC CRATE</div><div class="cp">🪙 25,000 VC</div>
+            <div class="cr">Mythic: 2%<br>Legendary: 10%<br>Epic: 25%<br>Rare: 40%</div>
+            <button class="btn btn-p btn-sm" style="margin-top:11px;width:100%;justify-content:center">SUMMON ×1</button>
+          </div>
+          <div class="crate-card cc-legendary" onclick="doSummon('Legendary Crate','legendary')">
+            <span class="ci">📦</span><div class="cn">LEGENDARY CRATE</div><div class="cp">🪙 10,000 VC</div>
+            <div class="cr">Legendary: 5%<br>Epic: 20%<br>Rare: 40%<br>Uncommon: 35%</div>
+            <button class="btn btn-p btn-sm" style="margin-top:11px;width:100%;justify-content:center">SUMMON ×1</button>
+          </div>
+          <div class="crate-card cc-epic" onclick="doSummon('Epic Crate','epic')">
+            <span class="ci">📫</span><div class="cn">EPIC CRATE</div><div class="cp">🪙 5,000 VC</div>
+            <div class="cr">Epic: 10%<br>Rare: 35%<br>Uncommon: 40%<br>Common: 15%</div>
+            <button class="btn btn-p btn-sm" style="margin-top:11px;width:100%;justify-content:center">SUMMON ×1</button>
+          </div>
+          <div class="crate-card cc-rare" onclick="doSummon('Rare Crate','rare')">
+            <span class="ci">📮</span><div class="cn">RARE CRATE</div><div class="cp">🪙 1,000 VC</div>
+            <div class="cr">Rare: 15%<br>Uncommon: 50%<br>Common: 35%</div>
+            <button class="btn btn-p btn-sm" style="margin-top:11px;width:100%;justify-content:center">SUMMON ×1</button>
+          </div>
+          <div class="crate-card cc-common" onclick="doSummon('Common Crate','common')">
+            <span class="ci">📭</span><div class="cn">COMMON CRATE</div><div class="cp">🪙 100 VC</div>
+            <div class="cr">Common: 75%<br>Uncommon: 25%</div>
+            <button class="btn btn-p btn-sm" style="margin-top:11px;width:100%;justify-content:center">SUMMON ×1</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><div class="ct">PITY SYSTEM</div></div>
+          <div class="cb">
+            <div class="prog-wrap"><div class="prog-lbl"><span>Void Crate Pity Counter</span><span>62 / 100</span></div><div class="prog-bar"><div class="prog-fill" style="width:62%"></div></div></div>
+            <div style="font-size:12px;color:var(--silver-dim)">After 100 pulls without a Voidborn pet, the next pull is <strong style="color:var(--ember)">guaranteed Voidborn</strong>. Current event banner also has a boosted 5× rate.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ INVENTORY ══ -->
+      <div class="page" id="page-inventory">
+        <div class="sh"><div class="sh-title">INVENTORY</div><div class="sh-div"></div></div>
+        <div class="tabs">
+          <div class="tab active" onclick="switchTab(this,'inv')">PETS</div>
+          <div class="tab" onclick="switchTab(this,'inv')">EQUIPMENT</div>
+          <div class="tab" onclick="switchTab(this,'inv')">RESOURCES</div>
+          <div class="tab" onclick="switchTab(this,'inv')">EVENTS</div>
+        </div>
+        <div class="inv-grid" id="inv-grid"></div>
+      </div>
+
+      <!-- ══ PVP ══ -->
+      <div class="page" id="page-pvp">
+        <div class="sh"><div class="sh-title">PVP ARENA</div><div class="sh-div"></div><div class="sh-badge">SEASON 7</div></div>
+        <div class="g4" style="margin-bottom:22px">
+          <div class="pvp-mode" onclick="toast('⚔️','Entering Casual PvP queue...')"><div class="pvp-ico">🥊</div><div class="pvp-name">CASUAL</div><div class="pvp-desc">No ranking impact. Play for fun.</div><div class="pvp-badge">OPEN</div></div>
+          <div class="pvp-mode" onclick="toast('🏆','Ranked PvP — Current Rank: Diamond I')"><div class="pvp-ico">🏆</div><div class="pvp-name">RANKED</div><div class="pvp-desc">Compete on the seasonal ladder.</div><div class="pvp-badge">DIAMOND I</div></div>
+          <div class="pvp-mode" onclick="toast('⚡','Live PvP match starting! Spectator mode enabled.')"><div class="pvp-ico">⚡</div><div class="pvp-name">LIVE PVP</div><div class="pvp-desc">Real-time battles with spectators.</div><div class="pvp-badge" style="background:rgba(255,68,0,.14);color:#ff4400;border-color:rgba(255,68,0,.28)">LIVE</div></div>
+          <div class="pvp-mode" onclick="toast('🏰','Entering Clan War arena for Void Ascendants...')"><div class="pvp-ico">🏰</div><div class="pvp-name">CLAN WAR</div><div class="pvp-desc">Represent your clan. Glory awaits.</div><div class="pvp-badge">ACTIVE</div></div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="ch"><div class="ct">YOUR STATS</div></div>
+            <div class="cb">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+                <div style="text-align:center;padding:10px;background:#080000;border-radius:6px;border:1px solid var(--border)"><div style="font-size:20px;font-weight:700;color:var(--ember);font-family:'Share Tech Mono',monospace">10,441</div><div style="font-size:9px;color:var(--silver-dim)">TOTAL WINS</div></div>
+                <div style="text-align:center;padding:10px;background:#080000;border-radius:6px;border:1px solid var(--border)"><div style="font-size:20px;font-weight:700;color:var(--white);font-family:'Share Tech Mono',monospace">1,823</div><div style="font-size:9px;color:var(--silver-dim)">TOTAL LOSSES</div></div>
+                <div style="text-align:center;padding:10px;background:#080000;border-radius:6px;border:1px solid var(--border)"><div style="font-size:20px;font-weight:700;color:#ffd700;font-family:'Share Tech Mono',monospace">85%</div><div style="font-size:9px;color:var(--silver-dim)">WIN RATE</div></div>
+                <div style="text-align:center;padding:10px;background:#080000;border-radius:6px;border:1px solid var(--border)"><div style="font-size:20px;font-weight:700;color:var(--crimson);font-family:'Share Tech Mono',monospace">#1</div><div style="font-size:9px;color:var(--silver-dim)">GLOBAL RANK</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card"><div class="ch"><div class="ct">RECENT BATTLES</div></div><div class="cb" id="battle-history"></div></div>
+        </div>
+      </div>
+
+      <!-- ══ RAIDS ══ -->
+      <div class="page" id="page-raids">
+        <div class="sh"><div class="sh-title">WORLD BOSS RAIDS</div><div class="sh-div"></div><span style="background:rgba(255,68,0,.12);color:#ff4400;border:1px solid rgba(255,68,0,.28);padding:2px 9px;border-radius:3px;font-size:9px;font-family:'Share Tech Mono',monospace">● RAID ACTIVE</span></div>
+        <div class="g2">
+          <div class="boss-card">
+            <div class="boss-ico">🌑</div>
+            <div class="boss-name">VOID LEVIATHAN</div>
+            <div style="font-size:11px;color:var(--silver-dim);margin-bottom:9px">Ancient of the Abyss · Phase 2/3</div>
+            <div class="boss-hp"><div class="boss-hp-fill" id="boss-hp"></div><div class="boss-hp-txt">63% HP — 18,441,200,000 / 29,200,000,000</div></div>
+            <div style="display:flex;gap:7px;justify-content:center;margin:11px 0;flex-wrap:wrap">
+              <span class="badge" style="background:rgba(139,0,139,.14);color:#da70d6;border-color:rgba(139,0,139,.28)">VOID</span>
+              <span class="badge blue">COSMIC</span>
+              <span class="badge">PHASE SHIFT: 3h</span>
+            </div>
+            <div style="display:flex;gap:9px;justify-content:center">
+              <button class="btn btn-p" onclick="raidAttack()">⚔️ ATTACK</button>
+              <button class="btn btn-s" onclick="toast('👁️','Spectator mode engaged. 4,441 watching.')">SPECTATE</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card"><div class="ch"><div class="ct">DAMAGE RANKINGS</div></div><div class="cb" id="raid-rankings"></div></div>
+            <div class="card">
+              <div class="ch"><div class="ct">REWARDS</div></div>
+              <div class="cb">
+                <div style="display:flex;flex-direction:column;gap:7px">
+                  <div style="display:flex;align-items:center;gap:9px"><span style="font-size:18px">🥇</span><span style="font-size:12px;color:var(--white);flex:1">Top Damage</span><span style="font-size:10px;color:#ffd700;font-family:'Share Tech Mono',monospace">VOID PET + 500K VC</span></div>
+                  <div style="display:flex;align-items:center;gap:9px"><span style="font-size:18px">🥈</span><span style="font-size:12px;color:var(--white);flex:1">Top 10</span><span style="font-size:10px;color:var(--silver);font-family:'Share Tech Mono',monospace">EPIC PET + 100K VC</span></div>
+                  <div style="display:flex;align-items:center;gap:9px"><span style="font-size:18px">🥉</span><span style="font-size:12px;color:var(--white);flex:1">Participants</span><span style="font-size:10px;color:var(--silver-dim);font-family:'Share Tech Mono',monospace">RARE PET + 10K VC</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ CLANS ══ -->
+      <div class="page" id="page-clans">
+        <div class="sh"><div class="sh-title">CLAN DIRECTORY</div><div class="sh-div"></div><button class="btn btn-p btn-sm" onclick="toast('🏰','Clan creation wizard opening...')">+ CREATE CLAN</button></div>
+        <div class="g3" id="clan-grid"></div>
+      </div>
+
+      <!-- ══ WORLD MAP ══ -->
+      <div class="page" id="page-world">
+        <div class="sh"><div class="sh-title">WORLD MAP</div><div class="sh-div"></div></div>
+        <div class="g3">
+          <div class="reg-card" onclick="toast('🌲','Entering Emerald Forest... Encounter rate: HIGH')"><div class="reg-ico">🌲</div><div class="reg-name">EMERALD FOREST</div><div class="reg-desc">Ancient woods teeming with nature spirits and wild beasts.</div><div class="reg-status rs-active">● ACTIVE</div></div>
+          <div class="reg-card" onclick="toast('🌋','Entering Crimson Volcano... EVENT: Fire Lord Awakens')"><div class="reg-ico">🌋</div><div class="reg-name">CRIMSON VOLCANO</div><div class="reg-desc">Scorching peaks where fire dragons roam freely.</div><div class="reg-status rs-event">⚡ EVENT</div></div>
+          <div class="reg-card" onclick="toast('❄️','Entering Frozen Kingdom...')"><div class="reg-ico">❄️</div><div class="reg-name">FROZEN KINGDOM</div><div class="reg-desc">Eternal winter realm. Ice giants guard the Crystal Throne.</div><div class="reg-status rs-active">● ACTIVE</div></div>
+          <div class="reg-card" onclick="toast('✨','Entering Celestial Realm... Rare pets lurk here')"><div class="reg-ico">✨</div><div class="reg-name">CELESTIAL REALM</div><div class="reg-desc">Heaven's edge. Angels, seraphim, and divine guardians.</div><div class="reg-status rs-active">● ACTIVE</div></div>
+          <div class="reg-card" onclick="toast('💀','Entering Abyssal Wastes... Danger: EXTREME')"><div class="reg-ico">💀</div><div class="reg-name">ABYSSAL WASTES</div><div class="reg-desc">Rotting wastelands of the corrupted and forsaken.</div><div class="reg-status rs-event">⚡ EVENT</div></div>
+          <div class="reg-card" style="border-color:rgba(139,0,139,.45)" onclick="toast('🌀','Entering Void Nexus... YOU ARE NOT READY')"><div class="reg-ico" style="filter:drop-shadow(0 0 11px rgba(139,0,139,.7))">🌀</div><div class="reg-name" style="color:#da70d6">VOID NEXUS</div><div class="reg-desc">The source of all corruption. Only the strongest survive.</div><div class="reg-status rs-void">◈ VOID ACTIVE</div></div>
+        </div>
+      </div>
+
+      <!-- ══ FRIENDS ══ -->
+      <div class="page" id="page-friends">
+        <div class="sh"><div class="sh-title">FRIENDS</div><div class="sh-div"></div><button class="btn btn-p btn-sm" onclick="toast('🤝','Send friend request...')">+ ADD FRIEND</button></div>
+        <div class="g2">
+          <div class="card"><div class="ch"><div class="ct">ONLINE FRIENDS</div><span style="color:#22ff88;font-size:10px;font-family:'Share Tech Mono',monospace">8 ONLINE</span></div><div class="cb" id="friends-online"></div></div>
+          <div class="card"><div class="ch"><div class="ct">FRIEND REQUESTS</div><span class="ni-badge">3</span></div><div class="cb" id="friend-requests"></div></div>
+        </div>
+      </div>
+
+      <!-- ══ MESSAGES ══ -->
+      <div class="page" id="page-messages">
+        <div class="sh"><div class="sh-title">MESSAGES</div><div class="sh-div"></div></div>
+        <div style="display:grid;grid-template-columns:270px 1fr;background:var(--panel2);border:1px solid var(--border);border-radius:10px;overflow:hidden;height:500px">
+          <div style="border-right:1px solid var(--border);overflow-y:auto" id="dm-list"></div>
+          <div style="display:flex;flex-direction:column">
+            <div style="padding:13px 17px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px">
+              <div style="font-size:20px">🐺</div>
+              <div><div style="font-size:13px;font-weight:600;color:var(--white)">ShadowBlaze</div><div style="font-size:9px;color:#22ff88">● Online now</div></div>
+            </div>
+            <div style="flex:1;padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:9px" id="dm-chat"></div>
+            <div style="padding:11px;border-top:1px solid var(--border);display:flex;gap:7px">
+              <input class="finp" id="dm-input" placeholder="Type a message..." style="flex:1">
+              <button class="btn btn-p" onclick="sendDM()">SEND</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ MARKETPLACE ══ -->
+      <div class="page" id="page-marketplace">
+        <div class="sh"><div class="sh-title">MARKETPLACE</div><div class="sh-div"></div><button class="btn btn-p btn-sm" onclick="toast('🛒','List item for sale...')">+ LIST ITEM</button></div>
+        <div style="display:flex;gap:9px;margin-bottom:15px;flex-wrap:wrap">
+          <input class="finp" style="max-width:210px" placeholder="🔍 Search listings...">
+          <select class="finp" style="max-width:130px"><option>All Types</option><option>Pets</option><option>Equipment</option><option>Items</option></select>
+          <select class="finp" style="max-width:150px"><option>Price: Low→High</option><option>Price: High→Low</option><option>Newest</option><option>Ending Soon</option></select>
+          <button class="btn btn-s btn-sm" onclick="toast('🔨','Opening auction house...')">AUCTIONS</button>
+          <button class="btn btn-s btn-sm" onclick="toast('🔄','Opening trade window...')">TRADE</button>
+        </div>
+        <div class="card"><table class="mtable"><thead><tr><th>ITEM</th><th>RARITY</th><th>ELEMENT</th><th>SELLER</th><th>PRICE</th><th>ACTION</th></tr></thead><tbody id="market-body"></tbody></table></div>
+      </div>
+
+      <!-- ══ ECONOMY ══ -->
+      <div class="page" id="page-economy">
+        <div class="sh"><div class="sh-title">ECONOMY</div><div class="sh-div"></div></div>
+        <div class="g4" style="margin-bottom:18px">
+          <div class="sc"><div class="sc-icon">🪙</div><div class="sc-val">8.2T</div><div class="sc-lbl">TOTAL VC</div></div>
+          <div class="sc"><div class="sc-icon">📈</div><div class="sc-val">+2.4%</div><div class="sc-lbl">24H INFLATION</div></div>
+          <div class="sc"><div class="sc-icon">🔄</div><div class="sc-val">142,881</div><div class="sc-lbl">TRADES TODAY</div></div>
+          <div class="sc"><div class="sc-icon">📊</div><div class="sc-val">4,221</div><div class="sc-lbl">ACTIVE AUCTIONS</div></div>
+        </div>
+        <div class="g2">
+          <div class="card"><div class="ch"><div class="ct">VC FLOW — 30 DAYS</div></div><div class="cb"><div class="echart" id="econ-chart"></div></div></div>
+          <div class="card">
+            <div class="ch"><div class="ct">YOUR WALLET</div></div>
+            <div class="cb" style="text-align:center">
+              <div style="font-size:34px">🪙</div>
+              <div style="font-size:26px;font-weight:700;color:#ffd700;font-family:'Share Tech Mono',monospace;margin-top:5px">4,827,300</div>
+              <div style="font-size:10px;color:var(--silver-dim);margin-top:3px">VOID COINS</div>
+              <div class="sep"></div>
+              <div style="display:flex;flex-direction:column;gap:7px">
+                <button class="btn btn-g" onclick="toast('🔁','Trade window opening...')" style="justify-content:center">↕ TRADE</button>
+                <button class="btn btn-s" onclick="toast('📜','Transaction history...')" style="justify-content:center">📜 HISTORY</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ LEADERBOARDS ══ -->
+      <div class="page" id="page-leaderboards">
+        <div class="sh"><div class="sh-title">LEADERBOARDS</div><div class="sh-div"></div></div>
+        <div class="tabs">
+          <div class="tab active" onclick="switchTab(this,'lb');buildLb('pvp')">PVP RANKING</div>
+          <div class="tab" onclick="switchTab(this,'lb');buildLb('rich')">RICHEST</div>
+          <div class="tab" onclick="switchTab(this,'lb');buildLb('clans')">TOP CLANS</div>
+          <div class="tab" onclick="switchTab(this,'lb');buildLb('collect')">COLLECTORS</div>
+          <div class="tab" onclick="switchTab(this,'lb');buildLb('raid')">RAID DAMAGE</div>
+        </div>
+        <div class="card"><div class="cb" id="full-lb"></div></div>
+      </div>
+
+      <!-- ══ VOID MAIL ══ -->
+      <div class="page" id="page-voidmail">
+        <div class="sh"><div class="sh-title">VOID MAIL</div><div class="sh-div"></div><div class="sh-badge">12 UNREAD</div></div>
+        <div class="card"><div class="cb" id="mail-list"></div></div>
+      </div>
+
+      <!-- ══ ANALYTICS ══ -->
+      <div class="page" id="page-analytics">
+        <div class="sh"><div class="sh-title">ANALYTICS DASHBOARD</div><div class="sh-div"></div></div>
+        <div class="g3" style="margin-bottom:18px">
+          <div class="sc"><div class="sc-icon">📈</div><div class="sc-val">+12.4%</div><div class="sc-lbl">USER GROWTH</div></div>
+          <div class="sc"><div class="sc-icon">⚡</div><div class="sc-val">24,817</div><div class="sc-lbl">ACTIVE NOW</div></div>
+          <div class="sc"><div class="sc-icon">🛒</div><div class="sc-val">$284K</div><div class="sc-lbl">MARKET VOLUME</div></div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="ch"><div class="ct">USER ACTIVITY — 7 DAYS</div></div>
+            <div class="cb">
+              <div class="echart" id="analytics-chart"></div>
+              <div style="display:flex;justify-content:space-around;margin-top:7px;font-size:9px;font-family:'Share Tech Mono',monospace;color:var(--silver-dim)">
+                <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><div class="ct">PET OWNERSHIP BREAKDOWN</div></div>
+            <div class="cb">
+              <div class="prog-wrap"><div class="prog-lbl"><span style="color:var(--silver-dim)">Common</span><span>42%</span></div><div class="prog-bar"><div class="prog-fill" style="width:42%"></div></div></div>
+              <div class="prog-wrap"><div class="prog-lbl"><span style="color:var(--silver-dim)">Rare</span><span>28%</span></div><div class="prog-bar"><div class="prog-fill" style="width:28%;background:linear-gradient(90deg,#0070ff,#0030aa)"></div></div></div>
+              <div class="prog-wrap"><div class="prog-lbl"><span style="color:var(--silver-dim)">Epic</span><span>18%</span></div><div class="prog-bar"><div class="prog-fill" style="width:18%;background:linear-gradient(90deg,#9400d3,#500080)"></div></div></div>
+              <div class="prog-wrap"><div class="prog-lbl"><span style="color:var(--silver-dim)">Legendary</span><span>8%</span></div><div class="prog-bar"><div class="prog-fill" style="width:8%;background:linear-gradient(90deg,#ff8c00,#804400)"></div></div></div>
+              <div class="prog-wrap"><div class="prog-lbl"><span style="color:var(--silver-dim)">Mythic+</span><span>4%</span></div><div class="prog-bar"><div class="prog-fill" style="width:4%;background:linear-gradient(90deg,#ffd700,#aa8800)"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ VOID KNIGHT AI ══ -->
+      <div class="page" id="page-voidknight">
+        <div class="sh"><div class="sh-title">VOID KNIGHT AI</div><div class="sh-div"></div><span style="background:rgba(139,0,139,.12);color:#da70d6;border:1px solid rgba(139,0,139,.28);padding:2px 9px;border-radius:3px;font-size:9px;font-family:'Share Tech Mono',monospace">◈ ONLINE</span></div>
+        <div class="g2">
+          <div>
+            <div class="vk-chat" id="vk-chat">
+              <div class="vkm">
+                <div class="vkm-av ai">🤖</div>
+                <div class="vkm-b ai"><strong style="color:#da70d6">Void Knight</strong> initialized.<br>I am your AI management assistant. I can generate pets, create events, balance economy values, detect bugs, and execute any platform management task.<br><br><em style="color:var(--silver-dim)">What would you like me to do today, Sovereign?</em></div>
+              </div>
+            </div>
+            <div class="vk-inp-wrap">
+              <input class="vk-inp" id="vk-input" placeholder="Give Void Knight a command..." onkeypress="if(event.key==='Enter')sendVK()">
+              <button class="vk-send" onclick="sendVK()">➤</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card">
+              <div class="ch"><div class="ct">QUICK COMMANDS</div></div>
+              <div class="cb"><div style="display:flex;flex-wrap:wrap;gap:7px">
+                <button class="btn btn-s btn-sm" onclick="vkCmd('Generate 5 new pets for the Void Nexus region')">+ Generate Pets</button>
+                <button class="btn btn-s btn-sm" onclick="vkCmd('Create a Halloween seasonal event with exclusive pets')">+ Create Event</button>
+                <button class="btn btn-s btn-sm" onclick="vkCmd('Analyze economy and suggest balance improvements')">+ Economy Check</button>
+                <button class="btn btn-s btn-sm" onclick="vkCmd('Generate a server announcement for the next raid')">+ Announcement</button>
+                <button class="btn btn-s btn-sm" onclick="vkCmd('Scan platform for broken UI links and bugs')">+ Bug Scan</button>
+                <button class="btn btn-s btn-sm" onclick="vkCmd('Generate full platform analytics report')">+ Analytics</button>
+                <button class="btn btn-s btn-sm" onclick="vkCmd('Create 3 new clan perks for the treasury system')">+ Clan Perks</button>
+                <button class="btn btn-s btn-sm" onclick="vkCmd('Generate lore for the Void Nexus region')">+ Generate Lore</button>
+              </div></div>
+            </div>
+            <div class="card">
+              <div class="ch"><div class="ct">CHANGE LOG</div></div>
+              <div class="cb" id="vk-log" style="font-size:11px;color:var(--silver-dim);font-family:'Share Tech Mono',monospace;display:flex;flex-direction:column;gap:7px">
+                <div><span style="color:var(--ember)">TODAY 14:22</span> — Generated Event: "Void Convergence"</div>
+                <div><span style="color:var(--ember)">TODAY 11:05</span> — Added 3 pets: Celestial Wyrm, Abyssal Titan, Void Seraph</div>
+                <div><span style="color:var(--ember)">YESTERDAY</span> — Economy rebalance: reduced inflation 0.8%</div>
+                <div><span style="color:var(--ember)">2 DAYS AGO</span> — UI optimization: fixed 4 broken nav links</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SETTINGS ══ -->
+      <div class="page" id="page-settings">
+        <div class="sh"><div class="sh-title">SETTINGS</div><div class="sh-div"></div></div>
+        <div style="max-width:580px">
+          <div class="set-grp">
+            <div class="set-title">ACCOUNT</div>
+            <div class="set-row"><div><div class="set-lbl">Display Name</div><div class="set-desc">Your public username</div></div><button class="btn btn-s btn-sm" onclick="toast('✏️','Editing display name...')">EDIT</button></div>
+            <div class="set-row"><div><div class="set-lbl">Profile Picture</div><div class="set-desc">Upload custom avatar (PNG/GIF)</div></div><button class="btn btn-s btn-sm" onclick="toast('🖼️','Upload profile picture...')">UPLOAD</button></div>
+            <div class="set-row"><div><div class="set-lbl">Profile Banner</div><div class="set-desc">Upload custom banner</div></div><button class="btn btn-s btn-sm" onclick="toast('🖼️','Upload banner...')">UPLOAD</button></div>
+            <div class="set-row"><div><div class="set-lbl">Change Password</div><div class="set-desc">Update your login credentials</div></div><button class="btn btn-s btn-sm" onclick="toast('🔑','Password reset email sent!')">CHANGE</button></div>
+          </div>
+          <div class="set-grp">
+            <div class="set-title">NOTIFICATIONS</div>
+            <div class="set-row"><div><div class="set-lbl">Raid Alerts</div><div class="set-desc">Notify when a world boss spawns</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="set-row"><div><div class="set-lbl">Trade Notifications</div><div class="set-desc">Alert on incoming trade requests</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="set-row"><div><div class="set-lbl">Void Mail</div><div class="set-desc">Notify for new Void Mail</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="set-row"><div><div class="set-lbl">Friend Requests</div><div class="set-desc">Alert for incoming friend requests</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+          </div>
+          <div class="set-grp">
+            <div class="set-title">DISPLAY</div>
+            <div class="set-row"><div><div class="set-lbl">Particle Effects</div><div class="set-desc">Animated background particles</div></div><div class="tog on" id="ptog" onclick="togglePart(this)"></div></div>
+            <div class="set-row"><div><div class="set-lbl">Glow Effects</div><div class="set-desc">Red glow effects on UI elements</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="set-row"><div><div class="set-lbl">Animations</div><div class="set-desc">Page transition animations</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ ADMIN PANEL ══ -->
+      <div class="page" id="page-admin">
+        <div class="sh">
+          <div class="sh-title" style="color:var(--ember)">🛡️ ADMIN PANEL</div>
+          <div class="sh-div"></div>
+          <div class="sh-badge" style="color:var(--ember);border-color:var(--crimson)">OWNER ACCESS</div>
+        </div>
+
+        <div class="tabs" id="admin-tabs">
+          <div class="tab active" onclick="adminTab(this,'users')">👥 USERS</div>
+          <div class="tab" onclick="adminTab(this,'pets')">🐾 PET MANAGER</div>
+          <div class="tab" onclick="adminTab(this,'economy')">💰 ECONOMY</div>
+          <div class="tab" onclick="adminTab(this,'ranks')">🏅 RANKS</div>
+          <div class="tab" onclick="adminTab(this,'broadcast')">📢 BROADCAST</div>
+          <div class="tab" onclick="adminTab(this,'customize')">🎨 CUSTOMIZE</div>
+          <div class="tab" onclick="adminTab(this,'logs')">📝 LOGS</div>
+        </div>
+
+        <!-- USERS TAB -->
+        <div id="at-users">
+          <div class="g3" style="margin-bottom:18px">
+            <div class="atool" onclick="openModal('modal-ban')"><div class="at-ico">🚫</div><div class="at-name">BAN USER</div><div class="at-desc">Permanently or temporarily ban accounts</div></div>
+            <div class="atool" onclick="toast('✅','Unban user dialog...')"><div class="at-ico">✅</div><div class="at-name">UNBAN USER</div><div class="at-desc">Restore access to banned accounts</div></div>
+            <div class="atool" onclick="toast('⏳','Timeout user — select duration')"><div class="at-ico">⏳</div><div class="at-name">TIMEOUT</div><div class="at-desc">Temporarily restrict user actions</div></div>
+            <div class="atool" onclick="toast('⚠️','Issue warning to user...')"><div class="at-ico">⚠️</div><div class="at-name">WARN USER</div><div class="at-desc">Issue official platform warnings</div></div>
+            <div class="atool" onclick="toast('👢','Kick user from session...')"><div class="at-ico">👢</div><div class="at-name">KICK USER</div><div class="at-desc">Force-disconnect a user session</div></div>
+            <div class="atool" onclick="toast('📋','Viewing all user reports...')"><div class="at-ico">📋</div><div class="at-name">VIEW REPORTS</div><div class="at-desc">Review player-submitted reports</div></div>
+          </div>
+          <div class="card">
+            <div class="ch"><div class="ct">USER SEARCH</div></div>
+            <div class="cb">
+              <div style="display:flex;gap:9px;margin-bottom:14px">
+                <input class="finp" id="user-search-inp" placeholder="Search by username..." style="flex:1">
+                <button class="btn btn-p btn-sm" onclick="adminSearchUser()">SEARCH</button>
+              </div>
+              <div id="user-search-result"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PETS MANAGER TAB -->
+        <div id="at-pets" style="display:none">
+          <div style="display:flex;gap:10px;margin-bottom:16px">
+            <button class="btn btn-p" onclick="openAddPetModal()">+ ADD NEW PET</button>
+            <button class="btn btn-s" onclick="toast('📤','Bulk import pets via JSON...')">📤 BULK IMPORT</button>
+            <button class="btn btn-s" onclick="toast('📥','Export pet database...')">📥 EXPORT DB</button>
+          </div>
+          <div class="pet-editor-grid">
+            <!-- Pet List -->
+            <div class="card">
+              <div class="ch"><div class="ct">ALL PETS</div><span style="font-size:10px;color:var(--silver-dim);font-family:'Share Tech Mono',monospace" id="admin-pet-count">0 pets</span></div>
+              <div class="cb">
+                <input class="finp" id="admin-pet-search" oninput="buildAdminPetList()" placeholder="🔍 Filter pets..." style="margin-bottom:11px">
+                <div class="pet-list-admin" id="admin-pet-list"></div>
+              </div>
+            </div>
+            <!-- Pet Editor -->
+            <div class="card" id="pet-editor-card">
+              <div class="ch"><div class="ct" id="pet-editor-title">SELECT A PET TO EDIT</div></div>
+              <div class="cb" id="pet-editor-body">
+                <div style="text-align:center;padding:30px 0;color:var(--silver-dim);font-size:13px">
+                  <div style="font-size:36px;margin-bottom:10px">🐾</div>
+                  Select a pet from the list to edit its properties, or click <strong style="color:var(--ember)">+ ADD NEW PET</strong> to create one.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ECONOMY TAB -->
+        <div id="at-economy" style="display:none">
+          <div class="g2">
+            <div class="card">
+              <div class="ch"><div class="ct">GIVE / REMOVE VOID COINS</div></div>
+              <div class="cb">
+                <div class="frow"><label class="flbl">TARGET USERNAME</label><input class="finp" id="econ-user" placeholder="Enter username..."></div>
+                <div class="frow"><label class="flbl">AMOUNT (VC)</label><input class="finp" id="econ-amount" type="number" placeholder="e.g. 50000"></div>
+                <div class="frow"><label class="flbl">ACTION</label>
+                  <select class="finp" id="econ-action"><option value="give">Give Void Coins</option><option value="remove">Remove Void Coins</option><option value="set">Set Balance</option></select>
+                </div>
+                <div style="display:flex;gap:9px">
+                  <button class="btn btn-p" onclick="adminEconAction()" style="flex:1;justify-content:center">APPLY</button>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="ch"><div class="ct">EDIT EXP / LEVEL</div></div>
+              <div class="cb">
+                <div class="frow"><label class="flbl">TARGET USERNAME</label><input class="finp" id="exp-user" placeholder="Enter username..."></div>
+                <div class="frow"><label class="flbl">EXP AMOUNT</label><input class="finp" id="exp-amount" type="number" placeholder="e.g. 1000000"></div>
+                <div class="frow"><label class="flbl">ACTION</label>
+                  <select class="finp" id="exp-action"><option>Add EXP</option><option>Remove EXP</option><option>Set Level</option><option>Reset Account</option></select>
+                </div>
+                <button class="btn btn-p" onclick="adminExpAction()" style="width:100%;justify-content:center">APPLY</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RANKS TAB -->
+        <div id="at-ranks" style="display:none">
+          <div style="display:flex;gap:10px;margin-bottom:16px">
+            <button class="btn btn-p" onclick="openModal('modal-add-rank')">+ CREATE RANK</button>
+          </div>
+          <div class="card">
+            <div class="ch"><div class="ct">RANK SYSTEM</div></div>
+            <div class="cb" id="ranks-list"></div>
+          </div>
+        </div>
+
+        <!-- BROADCAST TAB -->
+        <div id="at-broadcast" style="display:none">
+          <div class="card">
+            <div class="ch"><div class="ct">SEND BROADCAST</div></div>
+            <div class="cb">
+              <div class="frow"><label class="flbl">BROADCAST TYPE</label>
+                <select class="finp" id="bc-type"><option>Announcement</option><option>Maintenance Notice</option><option>Event Alert</option><option>Emergency Alert</option></select>
+              </div>
+              <div class="frow"><label class="flbl">TITLE</label><input class="finp" id="bc-title" placeholder="e.g. Server Maintenance in 30 minutes"></div>
+              <div class="frow"><label class="flbl">MESSAGE</label><textarea class="finp" id="bc-msg" rows="4" placeholder="Enter your broadcast message here..."></textarea></div>
+              <div class="frow"><label class="flbl">DELIVERY</label>
+                <select class="finp"><option>Dashboard + Void Mail + Popup</option><option>Dashboard Only</option><option>Void Mail Only</option><option>Popup Only</option></select>
+              </div>
+              <button class="btn btn-p" onclick="sendBroadcast()" style="width:100%;justify-content:center">📢 SEND TO ALL USERS</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CUSTOMIZE TAB -->
+        <div id="at-customize" style="display:none">
+          <div class="g2">
+            <div class="card">
+              <div class="ch"><div class="ct">BRANDING</div></div>
+              <div class="cb">
+                <div class="frow"><label class="flbl">WEBSITE LOGO</label><input class="finp" type="file" accept=".png,.jpg,.gif,.webp,.svg"></div>
+                <div class="frow"><label class="flbl">FAVICON / ICON</label><input class="finp" type="file" accept=".png,.ico"></div>
+                <div class="frow"><label class="flbl">HOMEPAGE BANNER IMAGE/VIDEO</label><input class="finp" type="file" accept=".png,.jpg,.gif,.webp,.mp4,.webm"></div>
+                <button class="btn btn-p btn-sm" onclick="toast('🎨','Branding assets saved!')">SAVE BRANDING</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="ch"><div class="ct">THEME COLORS</div></div>
+              <div class="cb">
+                <div class="frow"><label class="flbl">PRIMARY COLOR</label><input class="finp" type="color" value="#DC143C" oninput="document.documentElement.style.setProperty('--crimson',this.value)"></div>
+                <div class="frow"><label class="flbl">ACCENT/EMBER COLOR</label><input class="finp" type="color" value="#FF2244" oninput="document.documentElement.style.setProperty('--ember',this.value)"></div>
+                <div class="frow"><label class="flbl">BLOOD COLOR</label><input class="finp" type="color" value="#8B0000" oninput="document.documentElement.style.setProperty('--blood',this.value)"></div>
+                <div class="frow"><label class="flbl">BACKGROUND MUSIC</label><input class="finp" type="file" accept=".mp3,.ogg,.wav"></div>
+                <button class="btn btn-p btn-sm" onclick="toast('✅','Theme saved and applied to all users!')">APPLY THEME</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LOGS TAB -->
+        <div id="at-logs" style="display:none">
+          <div class="card">
+            <div class="ch"><div class="ct">AUDIT LOG</div><button class="btn btn-s btn-xs" onclick="toast('📥','Exporting audit log...')">EXPORT</button></div>
+            <div class="cb">
+              <div id="audit-log" style="font-family:'Share Tech Mono',monospace;font-size:11px;display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end content -->
+  </div><!-- end main -->
+</div><!-- end app -->
+
+<!-- ══ PET DETAIL MODAL ══ -->
+<div class="overlay" id="modal-pet">
+  <div class="modal" style="width:500px">
+    <div class="mh"><div class="mt" id="m-pet-title">PET DETAILS</div><button class="mx" onclick="closeModal('modal-pet')">✕</button></div>
+    <div class="mb">
+      <div style="font-size:68px;text-align:center;margin-bottom:11px;filter:drop-shadow(0 0 18px var(--glow))" id="m-pet-emoji">🐉</div>
+      <div style="font-family:'Cinzel Decorative',cursive;font-size:18px;text-align:center;background:linear-gradient(135deg,var(--ember),var(--silver));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:5px" id="m-pet-name"></div>
+      <div style="text-align:center;margin-bottom:11px" id="m-pet-rarity"></div>
+      <div style="font-size:12px;color:var(--silver-dim);text-align:center;line-height:1.6;margin-bottom:13px" id="m-pet-desc"></div>
+      <div class="mattr" id="m-pet-attrs"></div>
+      <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-p" onclick="toast('⚔️','Pet added to battle team!')">⚔️ BATTLE</button>
+        <button class="btn btn-s" onclick="toast('🧬','Opening evolution tree...')">🧬 EVOLVE</button>
+        <button class="btn btn-s" onclick="toast('🛒','Listed on marketplace!')">🛒 SELL</button>
+        <button class="btn btn-s" onclick="toast('🔀','Fuse window opened...')">🔀 FUSE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BAN MODAL ══ -->
+<div class="overlay" id="modal-ban">
+  <div class="modal">
+    <div class="mh"><div class="mt">🚫 BAN USER</div><button class="mx" onclick="closeModal('modal-ban')">✕</button></div>
+    <div class="mb">
+      <div class="frow"><label class="flbl">USERNAME</label><input class="finp" id="ban-user" placeholder="Enter exact username..."></div>
+      <div class="frow"><label class="flbl">BAN TYPE</label><select class="finp" id="ban-type"><option>Permanent Ban</option><option>Temporary Ban (1 Day)</option><option>Temporary Ban (7 Days)</option><option>Temporary Ban (30 Days)</option></select></div>
+      <div class="frow"><label class="flbl">REASON</label><textarea class="finp" id="ban-reason" rows="3" placeholder="Reason for ban..."></textarea></div>
+      <div style="display:flex;gap:9px">
+        <button class="btn btn-danger" onclick="adminBanUser()" style="flex:1;justify-content:center">🚫 CONFIRM BAN</button>
+        <button class="btn btn-s" onclick="closeModal('modal-ban')" style="flex:1;justify-content:center">CANCEL</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADD/EDIT PET MODAL ══ -->
+<div class="overlay" id="modal-pet-edit">
+  <div class="modal" style="width:560px">
+    <div class="mh"><div class="mt" id="pet-edit-title">➕ ADD NEW PET</div><button class="mx" onclick="closeModal('modal-pet-edit')">✕</button></div>
+    <div class="mb">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+        <div class="frow"><label class="flbl">PET NAME</label><input class="finp" id="pe-name" placeholder="e.g. Void Serpent"></div>
+        <div class="frow"><label class="flbl">EMOJI ICON</label><input class="finp" id="pe-emoji" placeholder="e.g. 🐍"></div>
+        <div class="frow"><label class="flbl">RARITY</label>
+          <select class="finp" id="pe-rarity">
+            <option>common</option><option>uncommon</option><option>rare</option><option>epic</option>
+            <option>legendary</option><option>mythic</option><option>divine</option><option>voidborn</option><option>ancient</option><option>limited</option>
+          </select>
+        </div>
+        <div class="frow"><label class="flbl">ELEMENT</label>
+          <select class="finp" id="pe-element">
+            <option>Fire</option><option>Water</option><option>Earth</option><option>Air</option><option>Ice</option>
+            <option>Lightning</option><option>Light</option><option>Darkness</option><option>Void</option><option>Cosmic</option>
+          </select>
+        </div>
+        <div class="frow"><label class="flbl">PERSONALITY</label>
+          <select class="finp" id="pe-personality">
+            <option>Loyal</option><option>Aggressive</option><option>Calm</option><option>Noble</option>
+            <option>Reckless</option><option>Wise</option><option>Corrupted</option><option>Protective</option><option>Chaotic</option>
+          </select>
+        </div>
+        <div class="frow"><label class="flbl">CATEGORY</label>
+          <select class="finp" id="pe-category">
+            <option>Mythology</option><option>Anime</option><option>Fantasy</option><option>Dragon</option>
+            <option>Titan</option><option>Angel</option><option>Demon</option><option>Void Creature</option><option>Cosmic Being</option>
+          </select>
+        </div>
+        <div class="frow"><label class="flbl">ABILITY NAME</label><input class="finp" id="pe-ability" placeholder="e.g. Dark Nova"></div>
+        <div class="frow"><label class="flbl">PASSIVE NAME</label><input class="finp" id="pe-passive" placeholder="e.g. Void Shroud"></div>
+        <div class="frow"><label class="flbl">BASE HP</label><input class="finp" id="pe-hp" type="number" placeholder="e.g. 5000"></div>
+        <div class="frow"><label class="flbl">BASE ATK</label><input class="finp" id="pe-atk" type="number" placeholder="e.g. 1200"></div>
+        <div class="frow"><label class="flbl">BASE DEF</label><input class="finp" id="pe-def" type="number" placeholder="e.g. 800"></div>
+        <div class="frow"><label class="flbl">BASE SPD</label><input class="finp" id="pe-spd" type="number" placeholder="e.g. 95"></div>
+        <div class="frow"><label class="flbl">CORRUPTION LEVEL (0-100)</label><input class="finp" id="pe-corruption" type="number" min="0" max="100" placeholder="0"></div>
+        <div class="frow"><label class="flbl">EVOLUTION STAGE</label>
+          <select class="finp" id="pe-evo"><option>1 - Base</option><option>2 - Evolved</option><option>3 - Awakened</option><option>4 - Ascended</option></select>
+        </div>
+      </div>
+      <div class="frow" style="margin-top:4px"><label class="flbl">DESCRIPTION</label><textarea class="finp" id="pe-desc" rows="2" placeholder="Describe this pet's nature and power..."></textarea></div>
+      <div class="frow"><label class="flbl">LORE</label><textarea class="finp" id="pe-lore" rows="2" placeholder="Background lore for this pet..."></textarea></div>
+      <div style="display:flex;gap:9px;margin-top:6px">
+        <button class="btn btn-p" onclick="savePetFromEditor()" style="flex:1;justify-content:center">💾 SAVE PET</button>
+        <button class="btn btn-danger btn-sm" id="delete-pet-btn" style="display:none" onclick="deletePetFromEditor()">🗑️ DELETE</button>
+        <button class="btn btn-s" onclick="closeModal('modal-pet-edit')" style="justify-content:center">CANCEL</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADD RANK MODAL ══ -->
+<div class="overlay" id="modal-add-rank">
+  <div class="modal">
+    <div class="mh"><div class="mt">🏅 CREATE RANK</div><button class="mx" onclick="closeModal('modal-add-rank')">✕</button></div>
+    <div class="mb">
+      <div class="frow"><label class="flbl">RANK NAME</label><input class="finp" id="rank-name" placeholder="e.g. Void Oracle"></div>
+      <div class="frow"><label class="flbl">RANK ICON</label><input class="finp" id="rank-icon" placeholder="e.g. 🌀"></div>
+      <div class="frow"><label class="flbl">COLOR</label><input class="finp" type="color" id="rank-color" value="#DC143C"></div>
+      <div class="frow"><label class="flbl">REQUIRED EXP</label><input class="finp" id="rank-exp" type="number" placeholder="e.g. 1000000"></div>
+      <div class="frow"><label class="flbl">REWARDS ON UNLOCK</label><input class="finp" id="rank-reward" placeholder="e.g. 10000 VC + Exclusive Title"></div>
+      <div class="frow"><label class="flbl">PERMISSIONS</label>
+        <select class="finp" id="rank-perms"><option>Player</option><option>Veteran</option><option>Moderator</option><option>Admin</option><option>Developer</option></select>
+      </div>
+      <button class="btn btn-p" onclick="saveNewRank()" style="width:100%;justify-content:center">✅ CREATE RANK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div id="toast-container"></div>
+
+<script>
+'use strict';
+// ══════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════
+let PETS = [
+  {id:1,name:'Void Leviathan',emoji:'🌑',rarity:'voidborn',element:'Void',personality:'Chaotic',category:'Void Creature',ability:'Void Annihilation',passive:'Eternal Hunger',hp:50000,atk:8800,def:4200,spd:88,corruption:87,lore:'Before time existed, the Leviathan hunted in the spaces between worlds.',desc:"An ancient terror that swallowed entire stars. Its breath turns existence to nothing.",evo:'1 - Base'},
+  {id:2,name:'Celestial Phoenix',emoji:'🔥',rarity:'divine',element:'Light',personality:'Noble',category:'Cosmic Being',ability:'Solar Rebirth',passive:'Deathless Flame',hp:38000,atk:7200,def:5600,spd:120,corruption:0,lore:'The universe granted it immortality as penance for the first star that died.',desc:'Born from the death of a sun, this being cannot die. Each rebirth makes it stronger.',evo:'3 - Awakened'},
+  {id:3,name:'Abyss Dragon',emoji:'🐲',rarity:'mythic',element:'Darkness',personality:'Aggressive',category:'Dragon',ability:'Dark Consume',passive:'Shadow Scales',hp:42000,atk:7800,def:3800,spd:95,corruption:45,lore:"No one has ever seen its true form and survived.",desc:"A creature that evolved in absolute darkness, its scales absorb all light.",evo:'2 - Evolved'},
+  {id:4,name:'Goku Ultra',emoji:'⚡',rarity:'legendary',element:'Lightning',personality:'Reckless',category:'Anime',ability:'Ultra Instinct',passive:'Limitbreaker',hp:35000,atk:9200,def:2800,spd:150,corruption:0,lore:'He trained until his body learned to fight without thinking.',desc:'Transcended all known limits of power. His aura alone reshapes the battlefield.',evo:'4 - Ascended'},
+  {id:5,name:'Titan Kronos',emoji:'⏳',rarity:'mythic',element:'Cosmic',personality:'Wise',category:'Titan',ability:'Temporal Crush',passive:'Time Anchor',hp:55000,atk:6800,def:6200,spd:60,corruption:22,lore:'Imprisoned for eons, his rage has become cosmic energy.',desc:'The titan of time itself. His very presence slows reality around him.',evo:'2 - Evolved'},
+  {id:6,name:'Seraph Evangel',emoji:'😇',rarity:'divine',element:'Light',personality:'Protective',category:'Angel',ability:'Holy Judgment',passive:'Radiant Aura',hp:40000,atk:6200,def:8200,spd:110,corruption:0,lore:'Sent from above to watch over the mortal realm.',desc:'A six-winged guardian of divine law. Its tears heal all wounds.',evo:'3 - Awakened'},
+  {id:7,name:'Dark Naruto',emoji:'🌀',rarity:'legendary',element:'Darkness',personality:'Corrupted',category:'Anime',ability:'Dark Rasengan',passive:'Corrupted Chakra',hp:33000,atk:8200,def:3200,spd:130,corruption:67,lore:'He refused to die, so darkness claimed him instead.',desc:'When the nine-tails consumed his light, something ancient awakened.',evo:'2 - Evolved'},
+  {id:8,name:'Frost Titan',emoji:'🧊',rarity:'epic',element:'Ice',personality:'Calm',category:'Titan',ability:'Glacial Halt',passive:'Permafrost',hp:46000,atk:5400,def:7400,spd:45,corruption:12,lore:'The northern pole exists because he sleeps beneath it.',desc:'An ice giant that can freeze time around its enemies.',evo:'1 - Base'},
+  {id:9,name:'Storm Zilla',emoji:'⚡',rarity:'legendary',element:'Lightning',personality:'Reckless',category:'Mythology',ability:'Thunder Stomp',passive:'Static Field',hp:50000,atk:8600,def:4000,spd:100,corruption:33,lore:'Nuclear energy awakened something ancient within the ocean.',desc:'A kaiju reborn as pure electrical fury. Cities tremble at its roar.',evo:'2 - Evolved'},
+  {id:10,name:'Void Seraph',emoji:'👁️',rarity:'voidborn',element:'Void',personality:'Chaotic',category:'Angel',ability:'Eye of Nothing',passive:'Void Grace',hp:44000,atk:9000,def:5000,spd:105,corruption:91,lore:"Its prayers are whispered to gods that no longer exist.",desc:'An angel that fell into the void and emerged as something beyond comprehension.',evo:'3 - Awakened'},
+  {id:11,name:'Cosmic Ape',emoji:'🦍',rarity:'mythic',element:'Cosmic',personality:'Aggressive',category:'Mythology',ability:'Gravity Slam',passive:'Cosmic Strength',hp:52000,atk:8400,def:5800,spd:70,corruption:5,lore:'It watched the universe from a mountain for ten thousand years.',desc:'A primate ascended to cosmic power. Gravity bends around its fists.',evo:'2 - Evolved'},
+  {id:12,name:'Ember Drake',emoji:'🐉',rarity:'rare',element:'Fire',personality:'Reckless',category:'Dragon',ability:'Flame Surge',passive:'Burning Will',hp:22000,atk:4800,def:2200,spd:115,corruption:8,lore:'Hatched in the heart of a volcano during a blood moon.',desc:'A young fire drake with uncontrollable power. Grows stronger with each battle.',evo:'1 - Base'},
+  {id:13,name:'Shadow Oni',emoji:'👹',rarity:'epic',element:'Darkness',personality:'Aggressive',category:'Demon',ability:'Terror Strike',passive:'Fear Aura',hp:30000,atk:7000,def:3400,spd:95,corruption:55,lore:"It feeds on the terror of those who see its mask.",desc:"A demon forged from humanity's worst nightmares given physical form.",evo:'1 - Base'},
+  {id:14,name:'Void Kitsune',emoji:'🦊',rarity:'mythic',element:'Void',personality:'Chaotic',category:'Mythology',ability:'Void Illusion',passive:"Trickster's Grace",hp:36000,atk:7600,def:4800,spd:140,corruption:38,lore:'Its tails each hold a different stolen secret from the void.',desc:'A nine-tailed fox that wandered into the void and returned with dark wisdom.',evo:'2 - Evolved'},
+  {id:15,name:'Iron Golem Rex',emoji:'🤖',rarity:'uncommon',element:'Earth',personality:'Loyal',category:'Mythology',ability:'Quake Punch',passive:'Iron Skin',hp:60000,atk:3400,def:12000,spd:20,corruption:2,lore:'Built to defend a city that no longer exists.',desc:'An ancient construct awakened by void energy. Slow but devastating.',evo:'1 - Base'},
+  {id:16,name:'Astral Serpent',emoji:'🐍',rarity:'epic',element:'Cosmic',personality:'Wise',category:'Cosmic Being',ability:'Star Crush',passive:'Astral Scales',hp:34000,atk:7200,def:5200,spd:115,corruption:19,lore:'The cosmos is its ocean, and stars are its prey.',desc:'A space-born serpent that coils around dying stars.',evo:'2 - Evolved'},
+  {id:17,name:'Blood Demon',emoji:'😈',rarity:'mythic',element:'Darkness',personality:'Corrupted',category:'Demon',ability:'Blood Feast',passive:'Crimson Hunger',hp:40000,atk:9400,def:3600,spd:90,corruption:78,lore:'Every world it has visited has been drained dry.',desc:'An ancient demon lord who feeds on the vitality of its enemies.',evo:'3 - Awakened'},
+  {id:18,name:'Crystal Phoenix',emoji:'💎',rarity:'divine',element:'Light',personality:'Noble',category:'Cosmic Being',ability:'Crystal Rebirth',passive:'Prismatic Aura',hp:42000,atk:7400,def:7200,spd:125,corruption:0,lore:'When it sings, every crystal in the world resonates.',desc:'A phoenix reborn in perfect crystal. Its beauty and power are unmatched.',evo:'4 - Ascended'},
+  {id:19,name:'Abyss Crawler',emoji:'🕷️',rarity:'rare',element:'Darkness',personality:'Aggressive',category:'Void Creature',ability:'Venom Inject',passive:'Shadow Walk',hp:20000,atk:5200,def:2800,spd:130,corruption:31,lore:'It has never been seen before it strikes.',desc:'A creature from the deepest pits. It moves in absolute silence.',evo:'1 - Base'},
+  {id:20,name:'Heaven Spear',emoji:'🗡️',rarity:'legendary',element:'Light',personality:'Protective',category:'Mythology',ability:'Divine Cleave',passive:'Holy Edge',hp:28000,atk:10200,def:2400,spd:160,corruption:0,lore:'Forged in the first sun, it has never missed.',desc:'A divine weapon given consciousness. Its purpose is absolute destruction of evil.',evo:'3 - Awakened'},
+  {id:21,name:'Eternal Hydra',emoji:'🐉',rarity:'legendary',element:'Water',personality:'Aggressive',category:'Mythology',ability:'Hydro Blast',passive:'Regeneration',hp:48000,atk:7000,def:4800,spd:85,corruption:15,lore:'Cut off one head and three return, each stronger.',desc:'An ancient sea beast with infinite regeneration. Its hatred is boundless.',evo:'2 - Evolved'},
+  {id:22,name:'Nether Knight',emoji:'🦴',rarity:'epic',element:'Darkness',personality:'Loyal',category:'Demon',ability:'Bone Shatter',passive:'Undying Resolve',hp:38000,atk:6600,def:6800,spd:70,corruption:42,lore:'Sworn to serve the void even after death claimed him.',desc:'An undead champion who serves the void eternally.',evo:'2 - Evolved'},
+  {id:23,name:'Solar Deity',emoji:'☀️',rarity:'divine',element:'Light',personality:'Noble',category:'Cosmic Being',ability:'Solar Flare',passive:'Star Born',hp:45000,atk:8800,def:6600,spd:130,corruption:0,lore:'The sun itself bows when this being passes.',desc:'A god born of solar energy. Its warmth can incinerate worlds.',evo:'4 - Ascended'},
+  {id:24,name:'Void Spectre',emoji:'👻',rarity:'voidborn',element:'Void',personality:'Chaotic',category:'Void Creature',ability:'Phase Shift',passive:'Untouchable',hp:30000,atk:8000,def:1000,spd:200,corruption:95,lore:'It exists between moments, invisible to all living things.',desc:'A creature of pure void energy. Physical attacks pass right through it.',evo:'3 - Awakened'},
+];
+
+let customRanks = [
+  {name:'Wanderer',icon:'🚶',color:'#888',exp:0,reward:'Nothing',perms:'Player'},
+  {name:'Squire',icon:'🛡️',color:'#aaa',exp:1000,reward:'100 VC',perms:'Player'},
+  {name:'Knight',icon:'⚔️',color:'#c0c0c0',exp:10000,reward:'500 VC + Title',perms:'Player'},
+  {name:'Champion',icon:'🏆',color:'#ffd700',exp:100000,reward:'2000 VC + Frame',perms:'Veteran'},
+  {name:'Void Sovereign',icon:'👑',color:'#ff2244',exp:999999999,reward:'Supreme Access',perms:'Admin'},
+];
+
+let auditLog = [
+  {type:'BAN',text:'SpamBot9000 • Permanent ban • Botting • by Admin_Nyx','time':'10 min ago'},
+  {type:'COINS',text:'+500,000 VC to VoidWatcher • Event Reward • by ✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞','time':'1 hr ago'},
+  {type:'RANK',text:'New rank created: "Void Oracle" • by ✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞','time':'3 hr ago'},
+  {type:'EVENT',text:'Void Convergence event launched • by Void Knight AI','time':'4 hr ago'},
+  {type:'WARN',text:'DarkRaider42 warned for harassment • by Mod_Seraph','time':'6 hr ago'},
+  {type:'PET',text:'New pet added: Void Spectre • by ✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞','time':'1 day ago'},
+];
+
+let editingPetId = null;
+let adminUnlocked = false;
+
+const PLAYERS=['𝕍𝕠𝕚𝕕𝕎𝕒𝕝𝕜𝕖𝕣','ShadowBlaze','NightReaper','ΩmegaStrike','CrimsonFang','VoidDancer',
+  'AbySSLord','BloodRaven','DarkStar99','SilverGhost','StormKing','IronFist_X',
+  'PhantomRage','VoidHunter','NightShade_V','CelestialX','AbyssalKing','RedDragon'];
+
+const pageTitles={home:'COMMAND CENTER',profile:'MY PROFILE',pets:'PET COLLECTION',
+  evolution:'EVOLUTION LAB',summons:'SUMMON CHAMBERS',inventory:'INVENTORY',
+  pvp:'PVP ARENA',raids:'WORLD BOSS RAIDS',world:'WORLD MAP',clans:'CLAN DIRECTORY',
+  friends:'FRIENDS LIST',messages:'MESSAGES',marketplace:'MARKETPLACE',
+  economy:'ECONOMY',leaderboards:'LEADERBOARDS',voidmail:'VOID MAIL',
+  analytics:'ANALYTICS',voidknight:'VOID KNIGHT AI',settings:'SETTINGS',admin:'ADMIN PANEL'};
+
+// ══ NAVIGATION ══
+function navigateTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg=document.getElementById('page-'+page);
+  if(pg)pg.classList.add('active');
+  document.getElementById('page-title').textContent=pageTitles[page]||page.toUpperCase();
+  document.querySelectorAll('.ni').forEach(n=>{
+    n.classList.remove('active');
+    const oc=n.getAttribute('onclick')||'';
+    if(oc.includes("'"+page+"'"))n.classList.add('active');
+  });
+  // Lazy builds
+  if(page==='home')buildHome();
+  if(page==='pets')buildPetsGrid();
+  if(page==='evolution')buildEvoList();
+  if(page==='inventory')buildInv();
+  if(page==='pvp')buildBattleHistory();
+  if(page==='raids')buildRaidRankings();
+  if(page==='clans')buildClans();
+  if(page==='friends')buildFriends();
+  if(page==='messages')buildMessages();
+  if(page==='marketplace')buildMarket();
+  if(page==='leaderboards')buildLb('pvp');
+  if(page==='voidmail')buildMail();
+  if(page==='analytics')buildCharts();
+  if(page==='economy')buildEconChart();
+  if(page==='profile')buildProfile();
+  if(page==='admin'){buildAdminPetList();buildAuditLog();buildRanksList();}
+  window.scrollTo(0,0);
+}
+
+// ══ ADMIN LOCK ══
+function showAdminLock(){
+  if(adminUnlocked){navigateTo('admin');return;}
+  document.getElementById('admin-lock').style.display='flex';
+  document.getElementById('lock-inp').value='';
+  document.getElementById('lock-err').textContent='';
+  setTimeout(()=>document.getElementById('lock-inp').focus(),100);
+}
+function checkLock(){
+  const v=document.getElementById('lock-inp').value;
+  if(v==='Mfuwo3602'){
+    adminUnlocked=true;
+    document.getElementById('admin-lock').style.display='none';
+    navigateTo('admin');
+    toast('🔓','Admin panel access granted. Welcome, Sovereign.');
+    addAuditEntry('ACCESS','Admin panel accessed by ✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞');
+  } else {
+    const err=document.getElementById('lock-err');
+    err.textContent='⚠ Invalid passphrase. Access denied.';
+    document.getElementById('lock-inp').style.borderColor='var(--ember)';
+    setTimeout(()=>{err.textContent='';document.getElementById('lock-inp').style.borderColor='var(--border2)';},3000);
+  }
+}
+
+// ══ ADMIN TABS ══
+function adminTab(el, tab){
+  document.querySelectorAll('#admin-tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['users','pets','economy','ranks','broadcast','customize','logs'].forEach(t=>{
+    const el2=document.getElementById('at-'+t);
+    if(el2)el2.style.display=t===tab?'block':'none';
+  });
+  if(tab==='pets')buildAdminPetList();
+  if(tab==='logs')buildAuditLog();
+  if(tab==='ranks')buildRanksList();
+}
+
+// ══ TOAST ══
+function toast(icon,msg){
+  const c=document.getElementById('toast-container');
+  const d=document.createElement('div');
+  d.className='toast';
+  d.innerHTML=`<span class="t-ico">${icon}</span><span class="t-txt">${msg}</span>`;
+  c.appendChild(d);
+  setTimeout(()=>d.remove(),4100);
+}
+
+// ══ MODAL ══
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(o=>{
+  o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+});
+
+// ══ RARITY ══
+function rc(r){return 'r-'+(r||'common').toLowerCase().replace(/ /g,'-');}
+function rl(r){return r?r.charAt(0).toUpperCase()+r.slice(1):'Common';}
+
+// ══ HOME ══
+function buildHome(){
+  // Featured pets scroll
+  const fp=document.getElementById('featured-pets');
+  if(fp&&!fp.dataset.built){
+    fp.dataset.built='1';
+    fp.innerHTML=PETS.slice(0,10).map(p=>`
+      <div class="pet-card" style="flex-shrink:0;width:130px" onclick="openPetModal(${p.id})">
+        <span class="pe">${p.emoji}</span>
+        <div class="pn">${p.name}</div>
+        <span class="pr ${rc(p.rarity)}">${rl(p.rarity)}</span>
+        <div class="pelm">${p.element}</div>
+      </div>`).join('');
+  }
+  // Activity
+  const acts=[
+    {ico:'⚔️',u:'ShadowBlaze',a:'defeated',t:'CrimsonFang in Ranked PvP',time:'12s'},
+    {ico:'🐾',u:'VoidDancer',a:'summoned a',t:'Legendary Void Drake!',time:'45s'},
+    {ico:'🏆',u:'NightReaper',a:'claimed rank',t:'#3 on PvP ladder',time:'2m'},
+    {ico:'🛒',u:'ΩmegaStrike',a:'sold',t:'Divine Phoenix for 2,000,000 VC',time:'5m'},
+    {ico:'🐉',u:'BloodRaven',a:'dealt',t:'1.8B damage to Void Leviathan',time:'8m'},
+    {ico:'🏰',u:'StormKing',a:'founded clan',t:'The Eternal Vanguard',time:'14m'},
+    {ico:'✨',u:'CelestialX',a:'evolved pet to',t:'Ascended form!',time:'18m'},
+    {ico:'💎',u:'AbyssalKing',a:'unlocked',t:'Divine rank badge',time:'22m'},
+  ];
+  const af=document.getElementById('activity-feed');
+  if(af)af.innerHTML=acts.map(a=>`
+    <div class="ai"><div class="ai-av">${a.ico}</div>
+    <div><div class="ai-t"><strong>${a.u}</strong> ${a.a} <span class="hl">${a.t}</span></div>
+    <div class="ai-tm">${a.time} ago</div></div></div>`).join('');
+  // Online
+  const ol=document.getElementById('online-list');
+  if(ol)ol.innerHTML=PLAYERS.slice(0,12).map(p=>`<div class="op"><div class="op-dot"></div><div class="op-n">${p}</div></div>`).join('');
+  // Home LB
+  const hlb=document.getElementById('home-lb');
+  if(hlb)hlb.innerHTML=[{r:1,e:'👑',n:'✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞',v:'#1 GLOBAL'},{r:2,e:'🐺',n:'ShadowBlaze',v:'#2 GLOBAL'},{r:3,e:'⚡',n:'VoidDancer',v:'#3 GLOBAL'},{r:4,e:'🔥',n:'NightReaper',v:'#4 GLOBAL'},{r:5,e:'🌀',n:'ΩmegaStrike',v:'#5 GLOBAL'}]
+    .map(p=>`<div class="lbi"><div class="lbi-r ${p.r===1?'gold':p.r===2?'silver':p.r===3?'bronze':'other'}">#${p.r}</div><div class="lbi-av">${p.e}</div><div class="lbi-n">${p.n}</div><div class="lbi-v">${p.v}</div></div>`).join('');
+}
+
+// ══ PET MODAL ══
+function openPetModal(id){
+  const p=PETS.find(x=>x.id===id)||PETS[0];
+  document.getElementById('m-pet-title').textContent=p.name.toUpperCase();
+  document.getElementById('m-pet-emoji').textContent=p.emoji;
+  document.getElementById('m-pet-name').textContent=p.name;
+  document.getElementById('m-pet-rarity').innerHTML=`<span class="pr ${rc(p.rarity)}">${rl(p.rarity)}</span> <span style="font-size:11px;color:var(--silver-dim);margin-left:5px">${p.element} · ${p.personality}</span>`;
+  document.getElementById('m-pet-desc').textContent=p.desc;
+  document.getElementById('m-pet-attrs').innerHTML=`
+    <div class="ma"><div class="ma-l">ABILITY</div><div class="ma-v">${p.ability}</div></div>
+    <div class="ma"><div class="ma-l">PASSIVE</div><div class="ma-v">${p.passive}</div></div>
+    <div class="ma"><div class="ma-l">HP / ATK / DEF</div><div class="ma-v">${p.hp.toLocaleString()} / ${p.atk.toLocaleString()} / ${p.def.toLocaleString()}</div></div>
+    <div class="ma"><div class="ma-l">SPD / CORRUPTION</div><div class="ma-v">${p.spd} / <span style="color:${p.corruption>60?'var(--ember)':'var(--white)'}">${p.corruption}%</span></div></div>
+    <div class="ma" style="grid-column:1/-1"><div class="ma-l">LORE</div><div class="ma-v" style="font-size:11px;color:var(--silver-dim);font-weight:400">${p.lore}</div></div>`;
+  openModal('modal-pet');
+}
+
+// ══ PETS GRID ══
+function buildPetsGrid(){
+  const g=document.getElementById('pets-grid');
+  if(!g)return;
+  const search=(document.getElementById('pet-search')||{}).value?.toLowerCase()||'';
+  const rarity=(document.getElementById('pet-rarity-filter')||{}).value||'';
+  const elem=(document.getElementById('pet-elem-filter')||{}).value||'';
+  const list=PETS.filter(p=>{
+    if(search&&!p.name.toLowerCase().includes(search))return false;
+    if(rarity&&p.rarity!==rarity)return false;
+    if(elem&&p.element!==elem)return false;
+    return true;
+  });
+  g.innerHTML=list.length?list.map(p=>`
+    <div class="pet-card" onclick="openPetModal(${p.id})">
+      <span class="pe">${p.emoji}</span>
+      <div class="pn">${p.name}</div>
+      <span class="pr ${rc(p.rarity)}">${rl(p.rarity)}</span>
+      <div class="pelm">${p.element}</div>
+    </div>`).join(''):'<div style="grid-column:1/-1;text-align:center;color:var(--silver-dim);padding:30px;font-size:13px">No pets match your filters.</div>';
+}
+function filterPets(){buildPetsGrid();}
+
+// ══ EVO LIST ══
+function buildEvoList(){
+  const el=document.getElementById('evo-list');
+  if(!el)return;
+  el.innerHTML=PETS.slice(0,10).map(p=>`
+    <div class="ai" style="cursor:pointer" onclick="toast('🧬','Selected: ${p.name} — evolution path loaded')">
+      <div style="font-size:20px">${p.emoji}</div>
+      <div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--white)">${p.name}</div><div style="font-size:10px;color:var(--silver-dim)">${p.element}</div></div>
+      <span class="pr ${rc(p.rarity)}" style="font-size:8px">${rl(p.rarity)}</span>
+    </div>`).join('');
+}
+
+// ══ INVENTORY ══
+function buildInv(){
+  const items=[
+    {e:'🌑',l:'Void Levi.',q:1},{e:'🔥',l:'C.Phoenix',q:1},{e:'🐲',l:'AbyssDrake',q:3},
+    {e:'⚡',l:'Storm Blade',q:1},{e:'🛡️',l:'Void Armor',q:2},{e:'💎',l:'Cryst.Gem',q:47},
+    {e:'🧪',l:'Evo Potion',q:12},{e:'📦',l:'Void Crate',q:5},{e:'🔮',l:'M.Scroll',q:3},
+    {e:'🌀',l:'Void Shard',q:88},{e:'⚗️',l:'Corrupt Vial',q:7},{e:'🎁',l:'Event Box',q:2},
+    {e:'🗡️',l:'God Spear',q:1},{e:'👑',l:'Owner Crown',q:1},{e:'🌙',l:'Moon Stone',q:14},
+    {e:'☄️',l:'Void Meteor',q:4},
+  ];
+  const g=document.getElementById('inv-grid');
+  if(!g)return;
+  let h=items.map(i=>`<div class="inv-slot" onclick="toast('${i.e}','${i.l} — tap for options')">
+    ${i.e}<div class="inv-slot-lbl">${i.l}</div><div class="inv-qty">${i.q}</div></div>`).join('');
+  for(let i=0;i<8;i++)h+=`<div class="inv-slot empty"></div>`;
+  g.innerHTML=h;
+}
+
+// ══ PVP BATTLE HISTORY ══
+function buildBattleHistory(){
+  const bh=document.getElementById('battle-history');
+  if(!bh)return;
+  const b=[{r:'WIN',o:'ShadowBlaze',m:'Ranked',e:'+24'},{r:'WIN',o:'VoidDancer',m:'Ranked',e:'+18'},
+    {r:'WIN',o:'CrimsonFang',m:'Casual',e:'+0'},{r:'LOSS',o:'NightReaper',m:'Ranked',e:'-22'},
+    {r:'WIN',o:'StormKing',m:'Ranked',e:'+20'},{r:'WIN',o:'IronFist_X',m:'Clan War',e:'+30'}];
+  bh.innerHTML=b.map(x=>`
+    <div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid #080000">
+      <span style="font-size:10px;font-family:'Share Tech Mono',monospace;padding:2px 7px;border-radius:3px;
+        background:${x.r==='WIN'?'rgba(34,255,136,.08)':'rgba(220,20,60,.08)'};
+        color:${x.r==='WIN'?'#22ff88':'var(--ember)'};
+        border:1px solid ${x.r==='WIN'?'rgba(34,255,136,.18)':'var(--border2)'}">${x.r}</span>
+      <span style="flex:1;font-size:12px;color:var(--silver)">${x.o}</span>
+      <span style="font-size:10px;color:var(--silver-dim)">${x.m}</span>
+      <span style="font-size:10px;font-family:'Share Tech Mono',monospace;color:${x.e.startsWith('+')?'#22ff88':'var(--ember)'}">${x.e}</span>
+    </div>`).join('');
+}
+
+// ══ RAID ATTACK ══
+let bossHp=63;
+function raidAttack(){
+  const dmg=Math.floor(Math.random()*3000000+500000);
+  bossHp=Math.max(0,bossHp-Math.random()*2);
+  const bar=document.getElementById('boss-hp');
+  if(bar)bar.style.width=bossHp+'%';
+  toast('💥',`You dealt ${dmg.toLocaleString()} damage to Void Leviathan!`);
+  addAuditEntry('RAID',`✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞ attacked Void Leviathan for ${dmg.toLocaleString()} damage`);
+}
+function buildRaidRankings(){
+  const rr=document.getElementById('raid-rankings');
+  if(!rr)return;
+  rr.innerHTML=[
+    {r:1,n:'✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞',d:'2,441,882,000'},{r:2,n:'ShadowBlaze',d:'1,887,441,000'},
+    {r:3,n:'NightReaper',d:'1,224,881,000'},{r:4,n:'VoidDancer',d:'998,441,000'},
+    {r:5,n:'BloodRaven',d:'881,224,000'},{r:6,n:'StormKing',d:'740,000,000'},
+  ].map(x=>`<div class="lbi"><div class="lbi-r ${x.r===1?'gold':x.r===2?'silver':x.r===3?'bronze':'other'}">#${x.r}</div><div class="lbi-n" style="font-size:12px">${x.n}</div><div class="lbi-v" style="font-size:10px">${x.d}</div></div>`).join('');
+}
+
+// ══ CLANS ══
+function buildClans(){
+  const cg=document.getElementById('clan-grid');
+  if(!cg)return;
+  const clans=[
+    {n:'Void Ascendants',ico:'🌀',type:'DARK',m:248,r:1,w:8821},
+    {n:'Celestial Guard',ico:'⭐',type:'LIGHT',m:212,r:2,w:7442},
+    {n:'Iron Brotherhood',ico:'⚔️',type:'NEUTRAL',m:189,r:3,w:6881},
+    {n:'Phoenix Order',ico:'🔥',type:'LIGHT',m:176,r:4,w:5921},
+    {n:'Shadow Pact',ico:'💀',type:'DARK',m:164,r:5,w:5201},
+    {n:'Storm Legion',ico:'⚡',type:'NEUTRAL',m:155,r:6,w:4881},
+  ];
+  cg.innerHTML=clans.map(c=>`
+    <div class="clan-card" onclick="toast('🏰','Viewing ${c.n}...')">
+      <div class="clan-banner">${c.ico}</div>
+      <div class="clan-name">${c.n}</div>
+      <div class="clan-type">⬤ ${c.type}</div>
+      <div class="clan-stats-row">
+        <div class="cstat">👥 <span>${c.m}</span></div>
+        <div class="cstat">⚔️ <span>${c.w.toLocaleString()}</span></div>
+        <div class="cstat">🏆 <span>#${c.r}</span></div>
+      </div>
+    </div>`).join('');
+}
+
+// ══ FRIENDS ══
+function buildFriends(){
+  const fo=document.getElementById('friends-online');
+  if(fo)fo.innerHTML=PLAYERS.slice(0,8).map((p,i)=>`
+    <div class="lbi" onclick="toast('👤','Viewing ${p}...')">
+      <div class="lbi-av">${['🐺','⚡','🔥','🌀','💀','🌑','🐉','👹'][i]}</div>
+      <div class="lbi-n">${p}</div>
+      <span style="font-size:9px;color:#22ff88;font-family:'Share Tech Mono',monospace">● Online</span>
+      <button class="btn btn-s btn-xs" onclick="event.stopPropagation();toast('💬','Opening DM...')">MSG</button>
+    </div>`).join('');
+  const fr=document.getElementById('friend-requests');
+  if(fr)fr.innerHTML=['DragonSlayer_X','VoidProwler','NightHawk44'].map(p=>`
+    <div style="display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #080000">
+      <div class="lbi-av">🎭</div>
+      <div style="flex:1;font-size:13px;color:var(--white)">${p}</div>
+      <button class="btn btn-p btn-xs" onclick="toast('✅','Friend request from ${p} accepted!')">ACCEPT</button>
+      <button class="btn btn-s btn-xs" onclick="toast('❌','Request declined')">✕</button>
+    </div>`).join('');
+}
+
+// ══ MESSAGES ══
+function buildMessages(){
+  const dms=[{e:'🐺',n:'ShadowBlaze',p:'gg that raid!',t:'2m',u:3},{e:'⚡',n:'VoidDancer',p:'trade request?',t:'15m',u:1},{e:'🔥',n:'NightReaper',p:'clan war starts',t:'1h',u:0},{e:'👑',n:'CrimsonFang',p:'ez clap lmao',t:'2h',u:2}];
+  const dl=document.getElementById('dm-list');
+  if(dl)dl.innerHTML=dms.map((d,i)=>`
+    <div style="padding:11px 13px;border-bottom:1px solid #080000;cursor:pointer;transition:background .18s;background:${i===0?'rgba(139,0,0,.09)':'transparent'}"
+      onmouseenter="this.style.background='rgba(139,0,0,.07)'" onmouseleave="this.style.background='${i===0?'rgba(139,0,0,.09)':'transparent'}'"
+      onclick="toast('💬','Chat with ${d.n}')">
+      <div style="display:flex;align-items:center;gap:7px">
+        <div class="lbi-av">${d.e}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between"><span style="font-size:12px;font-weight:600;color:var(--white)">${d.n}</span><span style="font-size:9px;color:#333;font-family:'Share Tech Mono',monospace">${d.t}</span></div>
+          <div style="font-size:11px;color:var(--silver-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.p}</div>
+        </div>
+        ${d.u?`<div class="ni-badge">${d.u}</div>`:''}
+      </div></div>`).join('');
+  const dc=document.getElementById('dm-chat');
+  if(dc)dc.innerHTML=[{s:false,t:"Bro that Void Leviathan raid was INSANE 🔥"},{s:true,t:"Yeah I landed 2.4B damage lmaooo top 1 again"},{s:false,t:"How are you so strong? What pets are you running?"},{s:true,t:"Void Leviathan + Celestial Phoenix fused team. The corruption synergy is broken rn"},{s:false,t:"Can you carry me next raid? 😭"}]
+    .map(m=>`<div style="display:flex;${m.s?'justify-content:flex-end':''}"><div style="max-width:70%;padding:8px 12px;border-radius:8px;font-size:12px;line-height:1.5;background:${m.s?'#180000':'#080018'};border:1px solid ${m.s?'var(--border2)':'rgba(80,0,80,.14)'};color:var(--white)">${m.t}</div></div>`).join('');
+}
+function sendDM(){
+  const inp=document.getElementById('dm-input');
+  const msg=inp.value.trim();
+  if(!msg)return;
+  const dc=document.getElementById('dm-chat');
+  if(dc){const d=document.createElement('div');d.style.cssText='display:flex;justify-content:flex-end';d.innerHTML=`<div style="max-width:70%;padding:8px 12px;border-radius:8px;font-size:12px;line-height:1.5;background:#180000;border:1px solid var(--border2);color:var(--white)">${msg}</div>`;dc.appendChild(d);dc.scrollTop=dc.scrollHeight;}
+  inp.value='';
+  setTimeout(()=>{
+    if(dc){const d=document.createElement('div');d.innerHTML=`<div style="max-width:70%;padding:8px 12px;border-radius:8px;font-size:12px;line-height:1.5;background:#080018;border:1px solid rgba(80,0,80,.14);color:var(--white)">lmao let's go! DM me before the next raid starts 👊</div>`;dc.appendChild(d);dc.scrollTop=dc.scrollHeight;}
+  },1200);
+}
+
+// ══ MARKETPLACE ══
+function buildMarket(){
+  const mb=document.getElementById('market-body');
+  if(!mb)return;
+  const items=[
+    {e:'🌑',n:'Void Leviathan',r:'voidborn',el:'Void',s:'VoidLord99',p:'15,000,000'},
+    {e:'😇',n:'Seraph Evangel',r:'divine',el:'Light',s:'HolyArc',p:'8,500,000'},
+    {e:'🐲',n:'Abyss Dragon',r:'mythic',el:'Darkness',s:'DarkBreed',p:'4,200,000'},
+    {e:'⚡',n:'Goku Ultra',r:'legendary',el:'Lightning',s:'PowerMax',p:'1,800,000'},
+    {e:'🐍',n:'Astral Serpent',r:'epic',el:'Cosmic',s:'StarDust',p:'480,000'},
+    {e:'🤖',n:'Iron Golem Rex',r:'uncommon',el:'Earth',s:'MechLord',p:'12,000'},
+  ];
+  mb.innerHTML=items.map(i=>`<tr>
+    <td>${i.e} ${i.n}</td>
+    <td><span class="pr ${rc(i.r)}">${rl(i.r)}</span></td>
+    <td>${i.el}</td>
+    <td style="color:var(--silver-dim)">${i.s}</td>
+    <td style="color:#ffd700;font-family:'Share Tech Mono',monospace">🪙 ${i.p}</td>
+    <td><button class="btn btn-p btn-xs" onclick="toast('🛒','Purchasing ${i.n} for ${i.p} VC...')">BUY</button></td>
+  </tr>`).join('');
+}
+
+// ══ LEADERBOARD ══
+function buildLb(type){
+  const el=document.getElementById('full-lb');
+  if(!el)return;
+  const data=PLAYERS.slice(0,15).map((p,i)=>({r:i+1,e:['👑','🐺','⚡','🔥','🌀','💀','🌑','🐉','👹','⚔️','🎯','🌪️','🛡️','🗡️','🦊'][i],n:p,v:type==='rich'?`🪙 ${(Math.floor(Math.random()*5000000+100000)).toLocaleString()}`:type==='clans'?`🏰 ${Math.floor(Math.random()*10000+1000).toLocaleString()} pts`:type==='collect'?`🐾 ${Math.floor(Math.random()*2000+100)} pets`:type==='raid'?`💥 ${(Math.floor(Math.random()*2000000000+100000000)).toLocaleString()} dmg`:`⚔️ ${Math.floor(Math.random()*10000+500).toLocaleString()} wins`}));
+  el.innerHTML=data.map(p=>`
+    <div class="lbi" style="padding:11px 0">
+      <div class="lbi-r ${p.r===1?'gold':p.r===2?'silver':p.r===3?'bronze':'other'}">#${p.r}</div>
+      <div class="lbi-av">${p.e}</div>
+      <div class="lbi-n">${p.n}</div>
+      <div class="lbi-v">${p.v}</div>
+    </div>`).join('');
+}
+
+// ══ VOID MAIL ══
+function buildMail(){
+  const ml=document.getElementById('mail-list');
+  if(!ml)return;
+  const mails=[
+    {ico:'⚡',t:'EVENT REWARD CLAIMED',p:'You received 50,000 Void Coins from the Void Convergence event.',tm:'2 hours ago',u:true},
+    {ico:'🏆',t:'PVP SEASON REWARD',p:'Season 6 ended. Rank: Diamond I. Reward: Void Dragon pet + 200K VC.',tm:'3 hours ago',u:true},
+    {ico:'🏰',t:'CLAN WAR INVITATION',p:'Celestial Guard has challenged your clan. Accept within 24h.',tm:'5 hours ago',u:true},
+    {ico:'💰',t:'MARKETPLACE SALE',p:'Your Legendary Ice Titan sold for 980,000 Void Coins.',tm:'8 hours ago',u:false},
+    {ico:'🤝',t:'FRIEND REQUEST',p:'ShadowBlaze wants to add you as a friend.',tm:'1 day ago',u:true},
+    {ico:'🎁',t:'LOGIN STREAK BONUS',p:'Day 47 streak! Claim bonus: Void Chest + 50,000 VC.',tm:'1 day ago',u:false},
+    {ico:'🐾',t:'NEW PET AVAILABLE',p:'A limited-time Voidborn pet has appeared in the Void Nexus.',tm:'2 days ago',u:true},
+    {ico:'📢',t:'SYSTEM ANNOUNCEMENT',p:'New update: Evolution system expanded with Ascension paths.',tm:'2 days ago',u:false},
+  ];
+  ml.innerHTML=mails.map(m=>`
+    <div class="mail-item ${m.u?'unread':''}" onclick="toast('${m.ico}','${m.t}')">
+      <div class="mail-ico">${m.ico}</div>
+      <div class="mail-c"><div class="mail-title">${m.t}</div><div class="mail-prev">${m.p}</div><div class="mail-tm">${m.tm}</div></div>
+      ${m.u?'<div class="mail-dot"></div>':''}
+    </div>`).join('');
+}
+
+// ══ CHARTS ══
+function buildCharts(){
+  const h=[55,72,48,81,65,93,74];
+  const ec=document.getElementById('analytics-chart');
+  if(ec&&!ec.dataset.built){ec.dataset.built='1';const mx=Math.max(...h);ec.innerHTML=h.map(v=>`<div class="ebar" style="height:${v/mx*100}%"></div>`).join('');}
+}
+function buildEconChart(){
+  const h=[45,62,38,71,55,83,44,68,52,77,90,65,72,81,58,76,62,88,70,64,59,85,74,61,79,83,68,92,76,88];
+  const ec=document.getElementById('econ-chart');
+  if(ec&&!ec.dataset.built){ec.dataset.built='1';const mx=Math.max(...h);ec.innerHTML=h.map(v=>`<div class="ebar" style="height:${v/mx*100}%"></div>`).join('');}
+}
+
+// ══ PROFILE ══
+function buildProfile(){
+  const pa=document.getElementById('prof-achievements');
+  if(pa)pa.innerHTML=[{ico:'🏆',t:'Void Conqueror',d:'Defeated 10,000 players in PvP',tm:'3 days ago'},{ico:'🐉',t:'Dragon Tamer',d:'Collected 100 dragon-type pets',tm:'1 week ago'},{ico:'💰',t:'Void Millionaire',d:'Accumulated 1,000,000 Void Coins',tm:'2 weeks ago'},{ico:'🌟',t:'Ascension Master',d:'Ascended a pet to max form',tm:'3 weeks ago'}]
+    .map(a=>`<div class="ai"><div class="ai-av">${a.ico}</div><div><div class="ai-t"><strong>${a.t}</strong> — ${a.d}</div><div class="ai-tm">${a.tm}</div></div></div>`).join('');
+  const ptp=document.getElementById('prof-top-pets');
+  if(ptp)ptp.innerHTML=PETS.slice(0,5).map(p=>`
+    <div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid #080000">
+      <div style="font-size:24px">${p.emoji}</div>
+      <div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--white)">${p.name}</div><div style="font-size:10px;color:var(--silver-dim)">${p.element}</div></div>
+      <span class="pr ${rc(p.rarity)}" style="font-size:8px">${rl(p.rarity)}</span>
+    </div>`).join('');
+}
+
+// ══ SUMMON ══
+function doSummon(type, boost){
+  const w={voidborn:1,divine:2,mythic:5,legendary:10,epic:20,rare:30,uncommon:20,common:12};
+  const keys=Object.keys(w);
+  let tot=Object.values(w).reduce((a,b)=>a+b,0),r=Math.random()*tot,picked=keys[keys.length-1];
+  for(let i=0;i<keys.length;i++){r-=w[keys[i]];if(r<=0){picked=keys[i];break;}}
+  // Boost the crate type rarity
+  const boostMap={void:'voidborn',mythic:'mythic',legendary:'legendary',epic:'epic',rare:'rare',common:'common'};
+  if(Math.random()<0.3)picked=boostMap[boost]||picked;
+  const pool=PETS.filter(p=>p.rarity===picked);
+  const pet=pool.length?pool[Math.floor(Math.random()*pool.length)]:PETS[Math.floor(Math.random()*PETS.length)];
+  openPetModal(pet.id);
+  toast('✨',`${type}: You summoned <strong>${pet.name}</strong>! (${rl(picked)})`);
+  addAuditEntry('SUMMON',`✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞ opened ${type} — got ${pet.name} (${rl(picked)})`);
+}
+
+// ══ DAILY CLAIM ══
+function claimDaily(){
+  toast('🎁','Daily reward claimed! +50,000 Void Coins & 1× Void Chest added!');
+  const btn=document.getElementById('daily-btn');
+  if(btn){btn.textContent='✓ CLAIMED';btn.disabled=true;btn.className='btn btn-sm';btn.style.cssText='width:100%;justify-content:center;background:rgba(34,255,136,.08);color:#22ff88;border:1px solid rgba(34,255,136,.2);padding:8px 17px;border-radius:5px;font-size:13px;font-weight:600;cursor:default';}
+  addAuditEntry('REWARD','Daily reward claimed by ✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞ — Day 47');
+}
+
+// ══ TAB SWITCHER ══
+function switchTab(el, group){
+  const parent=el.closest('.tabs');
+  if(!parent)return;
+  parent.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ══ VOID KNIGHT ══
+const VK_RESP=[
+  "Understood, Sovereign. I've analyzed the platform data and begun generating the requested content.\n\n✓ Task queued and executed\n✓ Change log updated\n✓ Platform refreshed",
+  "Request processed. Cross-referencing 18M+ pets, 2.3M users, and current economy flow.\n\n✓ Output generated\n✓ Awaiting your approval to apply changes\n✓ Audit entry recorded",
+  "Void Knight executing command...\n\nAnalysis complete. I've identified the optimal approach based on current platform metrics and balance data.\n\n✓ Ready to deploy",
+  "I've scanned all platform systems and generated the requested content. Here's what I found and created:\n\n• 3 content items generated\n• 0 critical bugs detected\n• Economy stability: NORMAL\n\n✓ Apply changes?",
+];
+function vkCmd(cmd){document.getElementById('vk-input').value=cmd;sendVK();}
+function sendVK(){
+  const inp=document.getElementById('vk-input'),chat=document.getElementById('vk-chat');
+  const msg=inp.value.trim();if(!msg)return;inp.value='';
+  const um=document.createElement('div');um.className='vkm user';
+  um.innerHTML=`<div class="vkm-av usr">👑</div><div class="vkm-b usr">${msg}</div>`;
+  chat.appendChild(um);chat.scrollTop=chat.scrollHeight;
+  const typ=document.createElement('div');typ.className='vkm';
+  typ.innerHTML=`<div class="vkm-av ai">🤖</div><div class="vkm-b ai"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  chat.appendChild(typ);chat.scrollTop=chat.scrollHeight;
+  setTimeout(()=>{
+    typ.remove();
+    const resp=VK_RESP[Math.floor(Math.random()*VK_RESP.length)];
+    const am=document.createElement('div');am.className='vkm';
+    am.innerHTML=`<div class="vkm-av ai">🤖</div><div class="vkm-b ai"><strong style="color:#da70d6">Void Knight:</strong><br>${resp.replace(/\n/g,'<br>')}</div>`;
+    chat.appendChild(am);chat.scrollTop=chat.scrollHeight;
+    // Add to log
+    const log=document.getElementById('vk-log');
+    if(log){const now=new Date();const entry=document.createElement('div');entry.innerHTML=`<span style="color:var(--ember)">TODAY ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}</span> — ${msg.slice(0,55)}${msg.length>55?'...':''}`;log.insertBefore(entry,log.firstChild);}
+    addAuditEntry('AI',`Void Knight executed: ${msg.slice(0,60)}`);
+  },1400);
+}
+
+// ══ ADMIN FUNCTIONS ══
+function adminSearchUser(){
+  const q=(document.getElementById('user-search-inp').value||'').toLowerCase().trim();
+  const el=document.getElementById('user-search-result');
+  if(!q){el.innerHTML='';return;}
+  const matches=PLAYERS.filter(p=>p.toLowerCase().includes(q));
+  if(!matches.length){el.innerHTML=`<div style="color:var(--silver-dim);font-size:13px;padding:10px 0">No users found for "${q}"</div>`;return;}
+  el.innerHTML=matches.map(p=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #080000">
+      <div class="lbi-av">👤</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--white)">${p}</div><div style="font-size:10px;color:var(--silver-dim);font-family:'Share Tech Mono',monospace">Level ~${Math.floor(Math.random()*5000+100)} · ${Math.floor(Math.random()*500+10)} pets</div></div>
+      <button class="btn btn-s btn-xs" onclick="toast('⚠️','Warning sent to ${p}')">WARN</button>
+      <button class="btn btn-s btn-xs" onclick="toast('⏳','${p} timed out for 1 hour')">TIMEOUT</button>
+      <button class="btn btn-danger btn-xs" onclick="toast('🚫','${p} has been banned!')">BAN</button>
+    </div>`).join('');
+}
+function adminBanUser(){
+  const u=document.getElementById('ban-user').value,type=document.getElementById('ban-type').value,reason=document.getElementById('ban-reason').value;
+  if(!u){toast('⚠️','Please enter a username');return;}
+  toast('🚫',`${u} has been ${type.toLowerCase()}: ${reason||'No reason given'}`);
+  addAuditEntry('BAN',`${u} • ${type} • ${reason||'No reason'} • by ✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞`);
+  closeModal('modal-ban');
+}
+function adminEconAction(){
+  const u=document.getElementById('econ-user').value,a=document.getElementById('econ-amount').value,act=document.getElementById('econ-action').value;
+  if(!u||!a){toast('⚠️','Fill in all fields');return;}
+  toast('🪙',`${act}: ${Number(a).toLocaleString()} VC → ${u}`);
+  addAuditEntry('COINS',`${act} ${Number(a).toLocaleString()} VC for ${u} • by ✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞`);
+}
+function adminExpAction(){
+  const u=document.getElementById('exp-user').value,a=document.getElementById('exp-amount').value,act=document.getElementById('exp-action').value;
+  if(!u){toast('⚠️','Enter a username');return;}
+  toast('⚡',`${act}: ${Number(a||0).toLocaleString()} EXP → ${u}`);
+  addAuditEntry('EXP',`${act} ${Number(a||0).toLocaleString()} EXP for ${u} • by ✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞`);
+}
+function sendBroadcast(){
+  const t=document.getElementById('bc-title').value,m=document.getElementById('bc-msg').value,type=document.getElementById('bc-type').value;
+  if(!t||!m){toast('⚠️','Fill in all broadcast fields');return;}
+  toast('📢',`Broadcast sent to all ${(2341990).toLocaleString()} users: "${t}"`);
+  addAuditEntry('BROADCAST',`${type}: "${t}" sent to all users by ✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞`);
+  // Show as new ann
+  const ann=document.createElement('div');ann.className='ann';
+  ann.innerHTML=`<span class="ann-ico">📢</span><div class="ann-c"><div class="ann-title">${t}</div><div class="ann-text">${m}</div><div class="ann-tm">Broadcast sent now by ✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞</div></div><button class="ann-x" onclick="this.closest('.ann').remove()">✕</button>`;
+  const homeP=document.getElementById('page-home');
+  if(homeP)homeP.insertBefore(ann,homeP.firstChild);
+}
+
+// ══ ADMIN PET MANAGEMENT ══
+function buildAdminPetList(){
+  const el=document.getElementById('admin-pet-list');
+  const cnt=document.getElementById('admin-pet-count');
+  if(!el)return;
+  const q=(document.getElementById('admin-pet-search')||{}).value?.toLowerCase()||'';
+  const list=PETS.filter(p=>!q||p.name.toLowerCase().includes(q));
+  if(cnt)cnt.textContent=`${PETS.length} pets`;
+  el.innerHTML=list.map(p=>`
+    <div class="pla-item${editingPetId===p.id?' selected':''}" onclick="loadPetEditor(${p.id})">
+      <div style="font-size:18px">${p.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+        <div style="font-size:9px;color:var(--silver-dim)">${p.element}</div>
+      </div>
+      <span class="pr ${rc(p.rarity)}" style="font-size:7px;flex-shrink:0">${rl(p.rarity)}</span>
+    </div>`).join('');
+}
+function loadPetEditor(id){
+  editingPetId=id;
+  const p=PETS.find(x=>x.id===id);if(!p)return;
+  document.getElementById('pet-editor-title').textContent='✏️ EDITING: '+p.name.toUpperCase();
+  document.getElementById('pet-edit-title').textContent='✏️ EDIT PET';
+  document.getElementById('delete-pet-btn').style.display='inline-flex';
+  // Fill form
+  ['name','emoji','ability','passive','desc','lore'].forEach(k=>{const el=document.getElementById('pe-'+k);if(el)el.value=p[k]||'';});
+  ['hp','atk','def','spd','corruption'].forEach(k=>{const el=document.getElementById('pe-'+k);if(el)el.value=p[k]||0;});
+  const setSelect=(id,val)=>{const el=document.getElementById(id);if(el)for(let o of el.options)if(o.value.toLowerCase()===val.toLowerCase()||o.text.toLowerCase()===val.toLowerCase()){o.selected=true;break;}};
+  setSelect('pe-rarity',p.rarity);setSelect('pe-element',p.element);setSelect('pe-personality',p.personality);setSelect('pe-category',p.category);setSelect('pe-evo',p.evo||'1 - Base');
+  // Show mini editor in the right panel
+  document.getElementById('pet-editor-body').innerHTML=`
+    <div style="text-align:center;margin-bottom:12px"><div style="font-size:52px">${p.emoji}</div><div style="font-family:'Cinzel',serif;font-size:14px;color:var(--white);margin-top:6px">${p.name}</div><span class="pr ${rc(p.rarity)}">${rl(p.rarity)}</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px">
+      <div class="ma"><div class="ma-l">HP</div><div class="ma-v">${p.hp.toLocaleString()}</div></div>
+      <div class="ma"><div class="ma-l">ATK</div><div class="ma-v">${p.atk.toLocaleString()}</div></div>
+      <div class="ma"><div class="ma-l">DEF</div><div class="ma-v">${p.def.toLocaleString()}</div></div>
+      <div class="ma"><div class="ma-l">SPD</div><div class="ma-v">${p.spd}</div></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-p btn-sm" onclick="openAddPetModal(${p.id})" style="flex:1;justify-content:center">✏️ EDIT FULL</button>
+      <button class="btn btn-danger btn-sm" onclick="if(confirm('Delete ${p.name}?')){deletePet(${p.id})}" style="justify-content:center">🗑️</button>
+    </div>`;
+  buildAdminPetList();
+}
+function openAddPetModal(id){
+  if(id){
+    const p=PETS.find(x=>x.id===id);
+    if(p){
+      editingPetId=id;
+      document.getElementById('pet-edit-title').textContent='✏️ EDIT PET: '+p.name;
+      document.getElementById('delete-pet-btn').style.display='inline-flex';
+      ['name','emoji','ability','passive','desc','lore'].forEach(k=>{const el=document.getElementById('pe-'+k);if(el)el.value=p[k]||'';});
+      ['hp','atk','def','spd','corruption'].forEach(k=>{const el=document.getElementById('pe-'+k);if(el)el.value=p[k]||0;});
+      const setSelect=(id,val)=>{const el=document.getElementById(id);if(el)for(let o of el.options)if(o.value.toLowerCase()===val.toLowerCase()||o.text.toLowerCase()===val.toLowerCase()){o.selected=true;break;}};
+      setSelect('pe-rarity',p.rarity);setSelect('pe-element',p.element);setSelect('pe-personality',p.personality);setSelect('pe-category',p.category);setSelect('pe-evo',p.evo||'1 - Base');
+    }
+  } else {
+    editingPetId=null;
+    document.getElementById('pet-edit-title').textContent='➕ ADD NEW PET';
+    document.getElementById('delete-pet-btn').style.display='none';
+    ['name','emoji','ability','passive','desc','lore'].forEach(k=>{const el=document.getElementById('pe-'+k);if(el)el.value='';});
+    ['hp','atk','def','spd','corruption'].forEach(k=>{const el=document.getElementById('pe-'+k);if(el)el.value='';});
+  }
+  openModal('modal-pet-edit');
+}
+function savePetFromEditor(){
+  const get=id=>document.getElementById(id)?.value?.trim()||'';
+  const getNum=id=>parseInt(document.getElementById(id)?.value)||0;
+  const getSelect=id=>{const el=document.getElementById(id);return el?el.value:''};
+  const name=get('pe-name');const emoji=get('pe-emoji');
+  if(!name){toast('⚠️','Pet name is required');return;}
+  if(!emoji){toast('⚠️','Pet emoji is required');return;}
+  if(editingPetId){
+    const idx=PETS.findIndex(p=>p.id===editingPetId);
+    if(idx>-1){
+      PETS[idx]={...PETS[idx],name,emoji,rarity:getSelect('pe-rarity'),element:getSelect('pe-element'),personality:getSelect('pe-personality'),category:getSelect('pe-category'),ability:get('pe-ability'),passive:get('pe-passive'),hp:getNum('pe-hp'),atk:getNum('pe-atk'),def:getNum('pe-def'),spd:getNum('pe-spd'),corruption:getNum('pe-corruption'),desc:get('pe-desc'),lore:get('pe-lore'),evo:getSelect('pe-evo')};
+      toast('✅',`Pet "${name}" updated successfully!`);
+      addAuditEntry('PET',`Pet "${name}" edited by ✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞`);
+    }
+  } else {
+    const newId=Math.max(...PETS.map(p=>p.id))+1;
+    PETS.push({id:newId,name,emoji,rarity:getSelect('pe-rarity'),element:getSelect('pe-element'),personality:getSelect('pe-personality'),category:getSelect('pe-category'),ability:get('pe-ability')||'Unknown Ability',passive:get('pe-passive')||'Unknown Passive',hp:getNum('pe-hp')||1000,atk:getNum('pe-atk')||500,def:getNum('pe-def')||300,spd:getNum('pe-spd')||60,corruption:getNum('pe-corruption'),desc:get('pe-desc')||'A mysterious creature.',lore:get('pe-lore')||'Its origins are unknown.',evo:getSelect('pe-evo')||'1 - Base'});
+    toast('✅',`New pet "${name}" added to the database!`);
+    addAuditEntry('PET',`New pet "${name}" added by ✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞`);
+  }
+  closeModal('modal-pet-edit');
+  buildAdminPetList();
+  // Rebuild pets grid if visible
+  const pg=document.getElementById('pets-grid');if(pg&&pg.innerHTML)buildPetsGrid();
+}
+function deletePetFromEditor(){
+  if(!editingPetId)return;
+  const p=PETS.find(x=>x.id===editingPetId);
+  if(!p)return;
+  if(!confirm(`Delete "${p.name}"? This cannot be undone.`))return;
+  deletePet(editingPetId);
+  closeModal('modal-pet-edit');
+}
+function deletePet(id){
+  const p=PETS.find(x=>x.id===id);
+  if(!p)return;
+  PETS=PETS.filter(x=>x.id!==id);
+  editingPetId=null;
+  toast('🗑️',`Pet "${p.name}" deleted from the database.`);
+  addAuditEntry('PET',`Pet "${p.name}" DELETED by ✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞`);
+  buildAdminPetList();
+  document.getElementById('pet-editor-body').innerHTML='<div style="text-align:center;padding:28px 0;color:var(--silver-dim);font-size:13px"><div style="font-size:36px;margin-bottom:9px">🐾</div>Select a pet to edit.</div>';
+  document.getElementById('pet-editor-title').textContent='SELECT A PET TO EDIT';
+}
+
+// ══ RANKS ══
+function buildRanksList(){
+  const el=document.getElementById('ranks-list');if(!el)return;
+  el.innerHTML=customRanks.map((r,i)=>`
+    <div style="display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid #080000">
+      <div style="font-size:20px">${r.icon}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:700;color:${r.color}">${r.name}</div>
+        <div style="font-size:10px;color:var(--silver-dim);font-family:'Share Tech Mono',monospace">Required EXP: ${r.exp.toLocaleString()} · ${r.perms} · ${r.reward}</div>
+      </div>
+      <button class="btn btn-s btn-xs" onclick="editRank(${i})">EDIT</button>
+      <button class="btn btn-danger btn-xs" onclick="deleteRank(${i})">DELETE</button>
+    </div>`).join('');
+}
+function saveNewRank(){
+  const n=document.getElementById('rank-name').value,ico=document.getElementById('rank-icon').value,color=document.getElementById('rank-color').value,exp=parseInt(document.getElementById('rank-exp').value)||0,reward=document.getElementById('rank-reward').value,perms=document.getElementById('rank-perms').value;
+  if(!n){toast('⚠️','Rank name required');return;}
+  customRanks.push({name:n,icon:ico||'⭐',color,exp,reward:reward||'None',perms});
+  customRanks.sort((a,b)=>a.exp-b.exp);
+  toast('🏅',`Rank "${n}" created!`);
+  addAuditEntry('RANK',`Rank "${n}" created by ✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞`);
+  closeModal('modal-add-rank');buildRanksList();
+}
+function deleteRank(i){const r=customRanks[i];if(!confirm(`Delete rank "${r.name}"?`))return;customRanks.splice(i,1);toast('🗑️',`Rank "${r.name}" deleted`);addAuditEntry('RANK',`Rank "${r.name}" deleted by ✞𝚃𝖍𝖆𝖓𝖊𝖗𝖎𝖝✞`);buildRanksList();}
+function editRank(i){toast('✏️',`Edit rank ${customRanks[i].name} — full editor coming soon!`);}
+
+// ══ AUDIT LOG ══
+function addAuditEntry(type, text){
+  const now=new Date();
+  const time=`${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+  auditLog.unshift({type,text,time:`Today ${time}`});
+  if(auditLog.length>100)auditLog.pop();
+  buildAuditLog();
+}
+function buildAuditLog(){
+  const el=document.getElementById('audit-log');if(!el)return;
+  const cols={BAN:'#ff4444',COINS:'#ffd700',RANK:'#22ff88',EVENT:'#66aaff',WARN:'#ff8800',PET:'#da70d6',EXP:'#00ccff',ACCESS:'#ff2244',BROADCAST:'#ffaa00',AI:'#aa88ff',SUMMON:'#44ffaa',RAID:'#ff6644',REWARD:'#88ff44'};
+  el.innerHTML=auditLog.map(e=>`<div><span style="color:${cols[e.type]||'var(--ember)'}">[${e.type}]</span> <span style="color:var(--silver-dim)">${e.text}</span> <span style="color:#333">• ${e.time}</span></div>`).join('');
+}
+
+// ══ PARTICLES ══
+let partOn=true;
+const cvs=document.getElementById('pc'),ctx=cvs.getContext('2d');
+const pts=[];
+function resizeCvs(){cvs.width=window.innerWidth;cvs.height=window.innerHeight;}
+resizeCvs();window.addEventListener('resize',resizeCvs);
+for(let i=0;i<70;i++)pts.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,r:Math.random()*1.8+.4,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,a:Math.random()*.5+.1,c:Math.random()>.5?'rgba(139,0,0,':'rgba(70,0,0,'});
+(function loop(){
+  if(partOn){ctx.clearRect(0,0,cvs.width,cvs.height);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=cvs.width;if(p.x>cvs.width)p.x=0;if(p.y<0)p.y=cvs.height;if(p.y>cvs.height)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.c+p.a+')';ctx.fill();});}
+  requestAnimationFrame(loop);
+})();
+function togglePart(el){el.classList.toggle('on');partOn=el.classList.contains('on');cvs.style.opacity=partOn?.35:0;}
+
+// ══ LIVE COUNTER ══
+setInterval(()=>{
+  const el=document.getElementById('online-count');
+  if(el){let v=parseInt(el.textContent.replace(/,/g,''));v+=Math.floor(Math.random()*5-2);v=Math.max(24000,v);el.textContent=v.toLocaleString();}
+},3000);
+
+// ══ INIT ══
+buildHome();
+</script>
+</body>
+</html>
